@@ -25,7 +25,8 @@ Stop reading Mode A steps if running Mode B.
   - Zero glassmorphism, zero neon borders/glows, zero heavy drop shadows, zero decorative rating stars, and zero purple-and-blue AI clichés.
   - Typography: `IBM Plex Sans Arabic` for Arabic UI/editorial prose + `JetBrains Mono` for code, counters, and badges.
 - **Open Navigation — Zero Locks**:
-  - **Compact `50px` Global Header**: Course identity, clean linear `التقدّم` progress meter, Amber XP pill, Review (`مراجعة`), and Submission Summary (`ملخص التسليم`).
+  - **NO global top header** — the `.app` shell is a **single-row grid** (`grid-template-rows: minmax(0,1fr)`). There is no `<header class="topbar">`. XP counter (`rail-xp`) and progress live inside the **collapsible rail head**; Review (`مراجعة`) and Submission Summary (`ملخص التسليم`) are compact `util-btn` items in the **rail footer**.
+  - **`#railToggle` button** is injected into every `.ws-heading` (Section, Recall, Summary views) — not in a topbar.
   - **Collapsible `308px` Right Chapter Sidebar (`≥ 1120px`)**: Clear 3-state indicators (completed emerald check, active subtle ivory surface + petrol rail bar, upcoming muted), persisted collapse toggle (`lg2:ui:railCollapsed`), and **no decorative stars**. Below `1120px`, seamlessly becomes an accessible RTL slide-over drawer (`Esc` & backdrop dismiss + focus restoration).
   - Learners jump freely to ANY section, sub-topic, challenge, boss test, or recall deck in 1 tap.
 - **Explanation + Unified Coding Lab + Game Harmonized (`يتناغمو سوا`)**: Never strip teaching content to fake a quiz. Every non-boss section MUST include BOTH:
@@ -92,6 +93,46 @@ Deliver `<name>.game.html` + `<name>.lesson.json` (never overwrite archived orig
 5. **Universal input**: Pointer Events drag-and-drop (`touch-action: none`, pointer capture only after > 7 px move so nested buttons stay clickable) + tap-to-pick/tap-to-place + input-safe keyboard shortcuts (`Enter`, `H`, `1–4`, `Esc`).
 6. **Zero dead ends**: Miss 1 shows `why`; miss 2 auto-opens hint; miss 3 reveals answer + explanation and unlocks Next. Boss 0 hearts restarts with free hints. Progress persists under `lg2:<lesson.id>:v1` (keep UI state like rail collapse in a separate key).
 7. **Accessibility & Mobile Stability**: Tap targets ≥ 40–44 px, visible petrol focus ring, `aria-live="polite"` feedback, glyph + text (never color-only), `prefers-reduced-motion` respected, and stacked mobile flex panes set `flex-shrink: 0; min-height: auto;` so content never clips.
+
+---
+
+## Shell Architecture (Headerless Standard)
+
+> **Important — No Global Header**: The studio shell (`assets/lesson-shell.html`) has **no `<header class="topbar">` element**. Never add one. Any future lesson packed with `lesson-tool.mjs pack` inherits this headerless layout automatically.
+
+### Layout Contract
+
+| Element | Location | Notes |
+|---|---|---|
+| `.app` grid | `grid-template-rows: minmax(0,1fr)` | Single row — no 50px header row |
+| XP counter (`.rail-xp`) | Inside `.rail-head` | Displays `done/total · N XP` |
+| Progress | Inside `.rail-head` | Section count in sidebar |
+| `#navRecall` button | `.rail-foot` | Compact `util-btn`, flex:1 |
+| `#navSummary` button | `.rail-foot` | Compact `util-btn`, flex:1 |
+| `#railToggle` button | Inside every `.ws-heading` | Opens/closes the rail — present in Section, Recall & Summary views |
+| `#railClose` button | Inside `.rail-head` | Collapses rail from within the sidebar |
+
+### Key CSS Rules Added to Shell
+
+```css
+/* Single-row full-viewport grid — no header row */
+.app { grid-template-rows: minmax(0,1fr); }
+
+/* Rail toggle sits inline with section heading */
+.ws-heading { align-items: center; }
+
+/* Compact rail footer buttons */
+.rail-foot .util-btn { flex:1; justify-content:center; padding:0 8px; height:30px; font-size:12px; }
+
+/* Amber XP counter in rail head */
+.rail-xp { font-family:var(--mono); font-size:11px; font-weight:600; color:var(--amber); direction:ltr; }
+```
+
+### Packing Notes
+
+- `lesson-tool.mjs pack` reads `assets/lesson-shell.html` **as-is** — the shell is now permanently headerless.
+- **Do not add** `readUrl` to lesson JSONs — that field is deprecated and never rendered.
+- After packing, `lint` must report `0` errors and the packed HTML must match `/<header\b/i` → no matches.
 
 ---
 

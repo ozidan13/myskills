@@ -73,7 +73,7 @@ code{
 /* ─── Root Full-Viewport App Shell (L1, L2) ─────────────────────────────── */
 .app{
   display:grid;height:100vh;height:100dvh;min-height:0;overflow:hidden;
-  grid-template-rows:50px minmax(0,1fr);background:var(--bg);
+  grid-template-rows:minmax(0,1fr);background:var(--bg);
 }
 .topbar,.studio,.rail,.workspace,.ws-body,.doc-split,.doc-prose-wrap,.lab-col,.game-shell,.playfield{min-width:0;min-height:0}
 
@@ -196,9 +196,11 @@ code{
 .sec-tab.active .sec-stat{color:var(--text-soft)}
 
 .rail-foot{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:9px 14px;border-top:1px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  padding:9px 10px;border-top:1px solid var(--border);flex-shrink:0;
 }
+.rail-foot .util-btn{flex:1;justify-content:center;padding:0 8px;height:30px;font-size:12px}
+.rail-xp{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);direction:ltr}
 .rail-foot-note{font-size:11.5px;color:var(--muted)}
 .rail-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none}
 .rail-link:hover{text-decoration:underline;color:var(--accent-hi)}
@@ -219,7 +221,7 @@ code{
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
   padding:11px 22px 8px;
 }
-.ws-heading{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
+.ws-heading{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
 .ws-sec-id{
   font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);flex-shrink:0;
 }
@@ -714,7 +716,6 @@ code{
   .prog-meter{display:none}
 }
 @media (max-height:480px){
-  .app{grid-template-rows:42px minmax(0,1fr)}
   .ws-head-top{padding:6px 14px 5px}
   .ws-heading h1{font-size:15px}
   .ws-en{display:none}
@@ -768,7 +769,6 @@ code{
 </svg>
 
 <div class="app">
-  <header class="topbar" id="topbar"></header>
   <div class="studio" id="studio">
     <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
     <aside class="rail" id="rail" aria-label="أقسام المحاضرة"></aside>
@@ -978,7 +978,6 @@ let recallQ = [], recallIdx = 0, recallFlipped = false;
 let railCollapsed = Store.getRailCollapsed();
 let drawerOpen = false;
 
-const $top = document.getElementById('topbar');
 const $studio = document.getElementById('studio');
 const $rail = document.getElementById('rail');
 const $backdrop = document.getElementById('drawerBackdrop');
@@ -1082,51 +1081,20 @@ function attachDrag(el, { onTap, onDrop }){
   el.addEventListener('pointercancel', end);
 }
 
-/* ─── Render Global Header & Collapsible Chapter Sidebar ────────────────── */
+/* ─── Render Collapsible Chapter Sidebar (No Global Header) ─────────────── */
 function renderChrome(){
   const doneS = solvedCountAll();
-  const pct = totalStagesAll ? Math.round((doneS / totalStagesAll) * 100) : 0;
-  const comboHtml = S.streak >= 3 ? `<span class="combo-chip" title="سلسلة إجابات صحيحة">×2</span>` : '';
-  const xpCls = bumpXpNext ? 'xp-chip bump' : 'xp-chip';
-  bumpXpNext = false;
-
-  $top.innerHTML = `
-    <div class="top-start">
-      <button class="icon-btn" id="railToggle" aria-label="إظهار أو إخفاء فهرس الأقسام" aria-controls="rail" aria-expanded="${isDrawerMode() ? drawerOpen : !railCollapsed}">${ico('panel')}</button>
-      <div class="brand">
-        <span class="brand-mark">${ico(emblemId())}</span>
-        <div class="brand-txt">
-          <div class="brand-title">${esc(LESSON.title)}</div>
-          <div class="brand-sub">${esc(LESSON.subtitle || '')}</div>
-        </div>
-      </div>
-    </div>
-    <div class="top-end">
-      <div class="prog-meter" aria-label="التقدم الإجمالي ${pct}% (${doneS} من ${totalStagesAll})">
-        <span class="prog-lbl">التقدّم</span>
-        <div class="prog-bar"><div class="prog-fill ${pct===100?'full':''}" style="width:${pct}%"></div></div>
-        <span class="prog-val">${doneS}/${totalStagesAll}</span>
-      </div>
-      ${comboHtml}
-      <span class="${xpCls}" aria-label="${S.xp} نقطة خبرة">${ico('bolt','ic-sm')} ${S.xp} XP</span>
-      <span class="top-div" aria-hidden="true"></span>
-      ${LESSON.recall?.length ? `<button class="util-btn ${view==='recall'?'active':''}" id="navRecall">${ico('cards','ic-sm')} <span class="util-lbl">مراجعة (${ar(LESSON.recall.length)})</span></button>` : ''}
-      <button class="util-btn ${view==='summary'?'active':''}" id="navSummary">${ico('summary','ic-sm')} <span class="util-lbl">ملخص التسليم</span></button>
-    </div>`;
-
-  document.getElementById('railToggle').onclick = toggleRail;
-  const nr = document.getElementById('navRecall');
-  if(nr) nr.onclick = () => { view = 'recall'; closeDrawer(); renderAll(); };
-  document.getElementById('navSummary').onclick = () => { view = 'summary'; closeDrawer(); renderAll(); };
-
-  const readLink = LESSON.readUrl ? `<a class="rail-link" href="${esc(LESSON.readUrl)}" target="_blank" rel="noopener">نسخة القراءة ${ico('ext','ic-sm')}</a>` : '<span></span>';
+  const readLink = LESSON.readUrl ? `<a class="rail-link" href="${esc(LESSON.readUrl)}" target="_blank" rel="noopener">نسخة القراءة ${ico('ext','ic-sm')}</a>` : '';
   $rail.innerHTML = `
     <div class="rail-head">
       <div class="rail-head-title">
         <span>فهرس المحاضرة</span>
         <span class="rail-count">${ar(LESSON.levels.length)}</span>
       </div>
-      <button class="icon-btn" id="railClose" aria-label="طي الفهرس">${ico('close','ic-sm')}</button>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="rail-xp">${doneS}/${totalStagesAll} · ${S.xp} XP</span>
+        <button class="icon-btn" id="railClose" aria-label="طي الفهرس">${ico('close','ic-sm')}</button>
+      </div>
     </div>
     <nav class="rail-list scroll" role="tablist" aria-label="التنقل بين أقسام المحاضرة">
       ${LESSON.levels.map((L,i) => {
@@ -1145,11 +1113,15 @@ function renderChrome(){
       }).join('')}
     </nav>
     <div class="rail-foot">
-      <span class="rail-foot-note">كل الأقسام متاحة مباشرة</span>
+      ${LESSON.recall?.length ? `<button class="util-btn ${view==='recall'?'active':''}" id="navRecall">${ico('cards','ic-sm')} <span>مراجعة (${ar(LESSON.recall.length)})</span></button>` : ''}
+      <button class="util-btn ${view==='summary'?'active':''}" id="navSummary">${ico('summary','ic-sm')} <span>ملخص التسليم</span></button>
       ${readLink}
     </div>`;
 
   document.getElementById('railClose').onclick = toggleRail;
+  const nr = document.getElementById('navRecall');
+  if(nr) nr.onclick = () => { view = 'recall'; closeDrawer(); renderAll(); };
+  document.getElementById('navSummary').onclick = () => { view = 'summary'; closeDrawer(); renderAll(); };
   $rail.querySelectorAll('.sec-tab').forEach(btn => {
     btn.onclick = () => { selectSection(+btn.dataset.li); closeDrawer(); };
   });
@@ -1192,6 +1164,7 @@ function renderSectionWorkspace(){
     <div class="ws-head">
       <div class="ws-head-top">
         <div class="ws-heading">
+          <button class="icon-btn" id="railToggle" aria-label="إظهار أو إخفاء فهرس الأقسام" aria-controls="rail" aria-expanded="${isDrawerMode() ? drawerOpen : !railCollapsed}">${ico('panel')}</button>
           <span class="ws-sec-id ${L.boss?'boss':''}">${L.boss ? 'التحدي النهائي' : `قسم ${pad2(L.num)}`}</span>
           <h1>${esc(L.title)}</h1>
           ${L.en ? `<span class="ws-en">${esc(L.en)}</span>` : ''}
@@ -1207,6 +1180,8 @@ function renderSectionWorkspace(){
     <div class="ws-body" id="wsBody"></div>
     <footer class="ws-dock" id="wsDock"></footer>`;
 
+  const rt = document.getElementById('railToggle'); if(rt) rt.onclick = toggleRail;
+  syncRailState();
   const me = document.getElementById('mExplain');
   const mp = document.getElementById('mPlay');
   if(me) me.onclick = () => { mode = 'explain'; renderSectionWorkspace(); };
@@ -1800,7 +1775,7 @@ function renderRecallView(){
   const finished = recallIdx >= recallQ.length;
   const card = recallQ[recallIdx];
   $ws.innerHTML = `
-    <div class="ws-head"><div class="ws-head-top"><div class="ws-heading"><span class="ws-sec-id">مراجعة سريعة</span><h1>ثبّت أهم أفكار المحاضرة</h1></div></div></div>
+    <div class="ws-head"><div class="ws-head-top"><div class="ws-heading"><button class="icon-btn" id="railToggle" aria-label="إظهار أو إخفاء فهرس الأقسام" aria-controls="rail" aria-expanded="${isDrawerMode() ? drawerOpen : !railCollapsed}">${ico('panel')}</button><span class="ws-sec-id">مراجعة سريعة</span><h1>ثبّت أهم أفكار المحاضرة</h1></div></div></div>
     <div class="recall-wrap scroll">
       ${finished ? `<div class="flashcard"><div class="clear-ring">${ico('check')}</div><div class="flash-q">خلّصت كل بطاقات المراجعة!</div><div><button class="btn-sec" id="recRestart">${ico('reset','ic-sm')} راجع من الأول</button></div></div>` : `
         <div class="flashcard">
@@ -1816,6 +1791,8 @@ function renderRecallView(){
       <div class="toast info">اضغط على أي قسم من الفهرس في أي وقت</div>
       <button class="btn-primary" id="goSum">${ico('summary','ic-sm')} ملخص التسليم</button>
     </footer>`;
+  const rt = document.getElementById('railToggle'); if(rt) rt.onclick = toggleRail;
+  syncRailState();
   const fl = document.getElementById('recFlip'); if(fl) fl.onclick = () => { recallFlipped=true; renderRecallView(); };
   const ok = document.getElementById('recOk'); if(ok) ok.onclick = () => { recallIdx++; recallFlipped=false; renderRecallView(); };
   const no = document.getElementById('recNo'); if(no) no.onclick = () => { if(!card.retried) recallQ.push({...card, retried:true}); recallIdx++; recallFlipped=false; renderRecallView(); };
@@ -1827,7 +1804,7 @@ function renderRecallView(){
 function renderSummaryView(){
   checkHandler = revealHandler = null;
   $ws.innerHTML = `
-    <div class="ws-head"><div class="ws-head-top"><div class="ws-heading"><span class="ws-sec-id">ملخص التسليم</span><h1>نقط مهمة تكتبها في «تقديم الحل» تحت</h1></div></div></div>
+    <div class="ws-head"><div class="ws-head-top"><div class="ws-heading"><button class="icon-btn" id="railToggle" aria-label="إظهار أو إخفاء فهرس الأقسام" aria-controls="rail" aria-expanded="${isDrawerMode() ? drawerOpen : !railCollapsed}">${ico('panel')}</button><span class="ws-sec-id">ملخص التسليم</span><h1>نقط مهمة تكتبها في «تقديم الحل» تحت</h1></div></div></div>
     <div class="recall-wrap scroll" style="justify-content:flex-start">
       <div class="insight tip" style="width:min(720px,100%)"><span class="insight-ico">${ico('tip')}</span><div><strong>إزاي تقفّل المهمة في CodeHub:</strong> افتح لوحة «تقديم الحل» تحت الشاشة واكتب ملخصك بأسلوبك مغطي النقط دي:</div></div>
       <ul class="sum-list">${(LESSON.summary||[]).map((s,i)=>`<li><span class="sum-num">${ar(i+1)}</span><span>${esc(s)}</span></li>`).join('')}</ul>
@@ -1837,6 +1814,8 @@ function renderSummaryView(){
       <div class="toast ok">إجمالي نقطك لحد دلوقتي: ${S.xp} XP</div>
       <button class="btn-primary" id="goRec">${ico('cards','ic-sm')} بطاقات المراجعة</button>
     </footer>`;
+  const rt = document.getElementById('railToggle'); if(rt) rt.onclick = toggleRail;
+  syncRailState();
   document.getElementById('backSec').onclick = () => { view='section'; renderAll(); };
   document.getElementById('goRec').onclick = () => { view='recall'; renderAll(); };
 }
