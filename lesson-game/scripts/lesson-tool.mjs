@@ -13,8 +13,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SHELL = path.resolve(__dirname, '..', 'assets', 'lesson-shell.html');
 
-const VALID_TYPES = new Set(['explore', 'choice', 'slot', 'buckets', 'order', 'bughunt', 'match', 'patch']);
-const ALLOWED_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
+const VALID_TYPES = new Set(['explore', 'choice', 'slot', 'buckets', 'order', 'bughunt', 'match', 'patch', 'trace']);
+const VALID_ISO_ICONS = new Set(['browser', 'client', 'router', 'server', 'db', 'api', 'cloud', 'shield', 'cache', 'queue', 'dom', 'worker']);
+const ALLOWED_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net']);
 const BANNED_MSA = ['قم ب', 'يُرجى', 'يرجى ', 'حاول مرة أخرى', 'إجابة خاطئة'];
 
 function escapeHtmlAttr(s) {
@@ -37,6 +38,7 @@ function lintLessonData(data) {
   const usedTypes = new Set();
   const typeCounts = {};
   let totalStages = 0;
+  let totalScenes = 0;
 
   for (const [li, L] of (data.levels || []).entries()) {
     const lp = `levels[${li}] (${L?.id || '?'})`;
@@ -65,6 +67,42 @@ function lintLessonData(data) {
       }
       if (doc.code && String(doc.code).split('\n').length > 22) {
         warnings.push(`${dp}: doc code has > 22 lines — consider splitting into two sub-topic tabs`);
+      }
+      if (doc.scene) {
+        totalScenes++;
+        const sc = doc.scene;
+        const spx = `${dp}.scene`;
+        if (!Array.isArray(sc.nodes) || sc.nodes.length < 2) {
+          errors.push(`${spx}: scene requires nodes[] with >= 2 nodes`);
+        } else {
+          const nIds = new Set();
+          sc.nodes.forEach((nd, ni) => {
+            if (!nd.id || !nd.label) errors.push(`${spx}.nodes[${ni}]: requires id and label`);
+            else if (nIds.has(nd.id)) errors.push(`${spx}.nodes[${ni}]: duplicate node id "${nd.id}"`);
+            else nIds.add(nd.id);
+            if (nd.icon && !VALID_ISO_ICONS.has(nd.icon)) {
+              warnings.push(`${spx}.nodes[${ni}]: unknown icon "${nd.icon}" (falls back to "server")`);
+            }
+          });
+          if (Array.isArray(sc.links)) {
+            sc.links.forEach((lk, lki) => {
+              if (!nIds.has(lk.from) || !nIds.has(lk.to)) errors.push(`${spx}.links[${lki}]: from/to must reference valid node ids`);
+            });
+          }
+          if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
+            errors.push(`${spx}: scene requires non-empty steps[]`);
+          } else {
+            sc.steps.forEach((stp, sti) => {
+              if (!stp.title || !stp.say) errors.push(`${spx}.steps[${sti}]: requires title and say`);
+              if (!nIds.has(stp.from)) errors.push(`${spx}.steps[${sti}]: invalid from "${stp.from}"`);
+              if (stp.to && !nIds.has(stp.to)) errors.push(`${spx}.steps[${sti}]: invalid to "${stp.to}"`);
+              const txt = `${stp.title || ''} ${stp.say || ''}`;
+              for (const bad of BANNED_MSA) {
+                if (txt.includes(bad)) warnings.push(`${spx}.steps[${sti}]: formal MSA phrase "${bad}" — rewrite in Egyptian Arabic`);
+              }
+            });
+          }
+        }
       }
     }
 
@@ -181,6 +219,17 @@ function lintLessonData(data) {
         });
         if (!st.solution) warnings.push(`${sp}: patch missing solution (needed for 3-miss reveal)`);
         if (!Array.isArray(st.chips) || st.chips.length === 0) warnings.push(`${sp}: patch missing mobile quick-insert chips[]`);
+      } else if (st.type === 'trace') {
+        if (!Array.isArray(st.nodes) || st.nodes.length < 2) {
+          errors.push(`${sp}: trace requires nodes[] with >= 2 nodes`);
+        } else {
+          const nIds = new Set(st.nodes.map(n => n.id));
+          if (!nIds.has(st.from)) errors.push(`${sp}: trace.from ("${st.from}") must match a node id`);
+          if (!nIds.has(st.answer)) errors.push(`${sp}: trace.answer ("${st.answer}") must match a node id`);
+          if (st.nodes.some(n => n.id !== st.answer && !n.why) && !st.why) {
+            warnings.push(`${sp}: add diagnostic "why" on trace nodes or stage`);
+          }
+        }
       }
     }
 
@@ -199,6 +248,7 @@ function lintLessonData(data) {
     stats: {
       levels: data.levels?.length || 0,
       stages: totalStages,
+      scenes: totalScenes,
       recall: data.recall?.length || 0,
       uniqueTypes: usedTypes.size,
       typeCounts
@@ -215,8 +265,8 @@ function lintHtmlFile(filePath) {
   if (bytes > 260 * 1024) errors.push(`File size ${(bytes / 1024).toFixed(1)} KB exceeds 260 KB budget`);
 
   const htmlTag = html.match(/<html\b[^>]*>/i)?.[0] || '';
-  if (!/lang=["']ar["']/i.test(htmlTag) || !/dir=["']rtl["']/i.test(htmlTag)) {
-    errors.push('Root <html> must include lang="ar" and dir="rtl"');
+  if (!/lang=["']ar["']/i.test(htmlTag)) {
+    errors.push('Root <html> must include lang="ar"');
   }
 
   const dataMatch = html.match(/<script\s+id=["']lesson-data["']\s+type=["']application\/json["']\s*>([\s\S]*?)<\/script>/i);
@@ -227,7 +277,7 @@ function lintHtmlFile(filePath) {
   const shellOnly = dataMatch ? html.replace(dataMatch[0], '') : html;
   const shellBytes = Buffer.byteLength(shellOnly, 'utf8');
   const shellGzip = zlib.gzipSync(shellOnly).length;
-  if (shellGzip > 30 * 1024) warnings.push(`Engine shell gzip size ${(shellGzip / 1024).toFixed(1)} KB exceeds 30 KB target`);
+  if (shellGzip > 52 * 1024) warnings.push(`Engine shell gzip size ${(shellGzip / 1024).toFixed(1)} KB exceeds 52 KB target`);
 
   const forbiddenGlobal = [
     [/cdn\.tailwindcss\.com/i, 'Tailwind Play CDN forbidden'],
@@ -319,7 +369,7 @@ function printReport(target, { errors, warnings, stats }) {
   console.log(`\n=== Lesson Tool Report: ${path.basename(target)} ===`);
   if (stats.bytes) console.log(`Size: ${(stats.bytes / 1024).toFixed(1)} KB (engine shell: ${(stats.shellBytes / 1024).toFixed(1)} KB)`);
   if (stats.levels !== undefined) {
-    console.log(`Levels: ${stats.levels} | Stages: ${stats.stages} | Recall: ${stats.recall} | Mechanics: ${stats.uniqueTypes} (${JSON.stringify(stats.typeCounts)})`);
+    console.log(`Levels: ${stats.levels} | Stages: ${stats.stages} | 3D Scenes: ${stats.scenes || 0} | Recall: ${stats.recall} | Mechanics: ${stats.uniqueTypes} (${JSON.stringify(stats.typeCounts)})`);
   }
   if (warnings.length) {
     console.log(`\nWarnings (${warnings.length}):`);

@@ -1,0 +1,316 @@
+{
+  "id": "mern-flow-v3-pilot",
+  "title": "رحلة الـ Request في الـ MERN Stack",
+  "subtitle": "شرح 3D تفاعلي + فحص الطلبات + ألعاب تطبيق بالعامية المصرية",
+  "accent": "#15808D",
+  "theme": "js",
+  "lang": "js",
+  "summary": [
+    "أي طلب محمي في الـ MERN بيطلع من React لـ Express، يعدّي على الـ JWT Middleware الأول، وبعدين يكلم MongoDB ويرجع JSON response.",
+    "الـ JWT token بيتبعت جوا Authorization header بصيغة Bearer عشان يكون محمي وميتكشفش في الـ URL logs.",
+    "الـ Event Loop في JavaScript بينفّذ الـ Call Stack الأول، بعده الـ Microtask Queue (Promises)، وفي الآخر الـ Callback Queue (setTimeout)."
+  ],
+  "levels": [
+    {
+      "id": "mern-1",
+      "num": 1,
+      "title": "رحلة الـ Request المحمي بـ JWT",
+      "en": "React → Express → JWT → MongoDB",
+      "docs": [
+        {
+          "tab": "مسار الطلب الكامل",
+          "heading": "إزاي React و Express و MongoDB بيكلموا بعض؟",
+          "body": [
+            "لما اليوزر يدوس زرار «تأكيد الطلب» في <bdi>React</bdi>، المتصفح مش بيكلم <bdi>MongoDB</bdi> مباشرة أبداً — لو ده حصل، أي حد يقدر يمسح الداتابيز كلها من الـ <bdi>DevTools</bdi>!",
+            "بدل كده، الطلب بيعدّي على مسار مرتّب ومحمّي: <bdi>React</bdi> يبعت <bdi>HTTP POST</bdi> لـ <bdi>Express API</bdi>، والـ <bdi>JWT Middleware</bdi> يفحص هوية اليوزر قبل ما نسمح لـ <bdi>Mongoose</bdi> يحفظ البيانات."
+          ],
+          "callout": {
+            "kind": "analogy",
+            "title": "فكّر فيها زي مطعم شيك",
+            "text": "الـ React هو الزبون اللي بيطلب، الـ Express هو الويتر، الـ JWT Guard هو الأمن على الباب، وMongoDB هو المطبخ اللي محدش بيدخله غير بإذن!"
+          },
+          "tip": "جرّب تدوس «تشغيل» في المشهد 3D فوق وبص على سطر الكود اللي بينوّر تلقائياً تحت كل خطوة، واضغط «فحص التفاصيل» عشان تشوف الـ HTTP Request من جوه!",
+          "scene": {
+            "title": "MERN Protected Request Flow",
+            "nodes": [
+              { "id": "client", "icon": "browser", "label": "React App", "sub": ":5173", "x": 110, "y": 210 },
+              { "id": "api", "icon": "api", "label": "Express API", "sub": ":5000", "x": 360, "y": 135 },
+              { "id": "auth", "icon": "shield", "label": "JWT Guard", "sub": "verifyToken()", "x": 360, "y": 295 },
+              { "id": "db", "icon": "db", "label": "MongoDB", "sub": "orders", "x": 620, "y": 210 }
+            ],
+            "links": [
+              { "from": "client", "to": "api", "label": "HTTPS" },
+              { "from": "api", "to": "auth" },
+              { "from": "api", "to": "db", "label": "Mongoose" }
+            ],
+            "steps": [
+              {
+                "title": "إرسال الطلب من React",
+                "say": "الـ <bdi>React frontend</bdi> بيبعت <bdi>POST request</bdi> على <bdi>/api/orders</bdi> ومعاه الـ <bdi>JWT token</bdi> في الـ <bdi>Authorization header</bdi>.",
+                "from": "client",
+                "to": "api",
+                "tone": "amber",
+                "packet": "POST /api/orders",
+                "lock": true,
+                "badge": { "node": "client", "text": "fetch('/api/orders')" },
+                "codeLine": 1,
+                "facts": [
+                  ["METHOD", "POST"],
+                  ["HEADER", "Bearer JWT"],
+                  ["TLS", "Encrypted"]
+                ],
+                "inspect": {
+                  "summary": "HTTP POST Request + JWT Header",
+                  "segments": [
+                    { "name": "Request Line", "bytes": 28, "tone": "amber" },
+                    { "name": "Headers + JWT", "bytes": 192, "tone": "accent" },
+                    { "name": "JSON Body", "bytes": 58, "tone": "ok" }
+                  ],
+                  "layers": [
+                    { "name": "HTTP REQUEST LINE", "tone": "amber", "fields": [["Method", "POST"], ["Target", "/api/orders"], ["Version", "HTTP/1.1"]] },
+                    { "name": "REQUEST HEADERS", "tone": "accent", "fields": [["Authorization", "Bearer eyJhbGciOiJIUzI1NiJ9..."], ["Content-Type", "application/json"]] },
+                    { "name": "JSON PAYLOAD", "tone": "ok", "fields": [["item", "\"Spanish Latte\""], ["qty", "2"]] }
+                  ],
+                  "raw": "POST /api/orders HTTP/1.1\nHost: api.codehub.dev\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6NDJ9.sig\nContent-Type: application/json\n\n{\"item\":\"Spanish Latte\",\"qty\":2}",
+                  "note": "خد بالك: الـ JWT بيتبعت في الـ Header مش في الـ URL عشان ميتحفظش في الـ browser history أو server logs."
+                }
+              },
+              {
+                "title": "التحقق من الـ JWT عند الأمن",
+                "say": "الـ <bdi>Express</bdi> بيوقف الطلب عند <bdi>verifyToken</bdi> الأول عشان يتأكد إن التوقيع سليم ومش منتهي قبل ما نلمس الداتابيز.",
+                "from": "api",
+                "to": "auth",
+                "tone": "accent",
+                "packet": "jwt.verify()",
+                "lock": true,
+                "badge": { "node": "auth", "text": "VALID TOKEN ✓" },
+                "codeLine": 2,
+                "facts": [
+                  ["MIDDLEWARE", "verifyToken"],
+                  ["ATTACHED", "req.user.id = 42"]
+                ]
+              },
+              {
+                "title": "حفظ الطلب في MongoDB",
+                "say": "بعد ما الأمن عدّاه بـ <bdi>next()</bdi>، الـ Controller بينادي <bdi>Order.create()</bdi> و<bdi>MongoDB</bdi> بتحفظ الـ Document الجديد.",
+                "from": "api",
+                "to": "db",
+                "tone": "violet",
+                "packet": "Order.create()",
+                "badge": { "node": "db", "text": "INSERTED _id" },
+                "codeLine": 4,
+                "facts": [
+                  ["ODM", "Mongoose"],
+                  ["OP", "insertOne"]
+                ]
+              },
+              {
+                "title": "الرد بـ 201 Created لـ React",
+                "say": "الـ API بيرجّع حالة <bdi>201 Created</bdi> ومعاها الطلب المحفوظ كـ <bdi>JSON</bdi>، و<bdi>React</bdi> يحدّث الواجهة فوراً!",
+                "from": "api",
+                "to": "client",
+                "tone": "ok",
+                "packet": "201 Created",
+                "lock": true,
+                "focus": "all",
+                "badge": { "node": "client", "text": "UI UPDATED ✓" },
+                "codeLine": 5,
+                "facts": [
+                  ["STATUS", "201 Created"],
+                  ["FORMAT", "application/json"]
+                ],
+                "inspect": {
+                  "summary": "HTTP 201 Created Response",
+                  "segments": [
+                    { "name": "Status Line", "bytes": 24, "tone": "ok" },
+                    { "name": "Headers", "bytes": 96, "tone": "accent" },
+                    { "name": "Saved JSON", "bytes": 88, "tone": "violet" }
+                  ],
+                  "layers": [
+                    { "name": "HTTP RESPONSE", "tone": "ok", "fields": [["Status", "201 Created"], ["Content-Type", "application/json"]] },
+                    { "name": "CREATED DOCUMENT", "tone": "violet", "fields": [["_id", "\"675a9f1c...\""], ["item", "\"Spanish Latte\""], ["userId", "42"]] }
+                  ],
+                  "raw": "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"_id\":\"675a9f1c...\",\"item\":\"Spanish Latte\",\"qty\":2,\"userId\":42}"
+                }
+              }
+            ]
+          },
+          "filename": "orders.route.js",
+          "lang": "js",
+          "code": "router.post('/api/orders',\n  [[0|verifyToken]],\n  async (req, res) => {\n    const order = await [[1|Order.create]]({ ...req.body, userId: req.user.id });\n    return res.[[2|status(201)]].json(order);\n  }\n);",
+          "spots": [
+            { "title": "verifyToken", "say": "Middleware بيتنفّذ قبل الـ Controller؛ لو الـ Token غلط بيرجع 401 ومبيكملش للـ DB." },
+            { "title": "Order.create", "say": "أمر Mongoose اللي بيحفظ الـ Document في collection اسمها orders جوا MongoDB." },
+            { "title": "status(201)", "say": "كود HTTP الرسمي للإنشاء الناجح (Created) — أدق من 200 OK لما نضيف عنصر جديد." }
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "id": "m1-trace",
+          "type": "trace",
+          "prompt": "الطلب المحمي وصل لـ Express API دلوقتي — أول محطة لازم يعدّي عليها قبل أي تعامل مع الداتابيز هي مين؟ اضغط على الـ Node الصح!",
+          "from": "api",
+          "answer": "auth",
+          "packet": "jwt.verify()",
+          "tone": "amber",
+          "history": [
+            { "from": "client", "to": "api", "packet": "POST /api/orders", "tone": "accent" }
+          ],
+          "nodes": [
+            { "id": "client", "icon": "browser", "label": "React App", "sub": ":5173", "why": "ده مصدر الطلب أصلاً — الطلب وصل خلاص لـ Express." },
+            { "id": "api", "icon": "api", "label": "Express API", "sub": ":5000", "why": "الطلب واقف هنا دلوقتي — اختار المحطة اللي رايح لها!" },
+            { "id": "auth", "icon": "shield", "label": "JWT Guard", "sub": "verifyToken()", "why": "عاش يا بطل! لازم الـ Middleware يتأكد من الـ JWT قبل ما نقرب من الـ Database." },
+            { "id": "db", "icon": "db", "label": "MongoDB", "sub": "orders", "why": "خطر أمني! مينفعش تفتح الـ Database قبل ما تتحقق من هوية اليوزر الأول." }
+          ],
+          "links": [
+            { "from": "client", "to": "api" },
+            { "from": "api", "to": "auth" },
+            { "from": "api", "to": "db" }
+          ],
+          "hint": "قبل ما تلمس المطبخ (MongoDB)، «الأمن» بيفحص البطاقة!",
+          "why": "الـ JWT Guard Middleware لازم يشتغل قبل أي query على MongoDB."
+        },
+        {
+          "id": "m1-order",
+          "type": "order",
+          "prompt": "رتّب خطوات رحلة الـ POST Request في تطبيق MERN من لحظة ضغط الزرار لحد تحديث الشاشة:",
+          "items": [
+            "React يبعت POST request ومعاه Bearer JWT في الـ Header",
+            "Express يعدّي الطلب على verifyToken Middleware",
+            "Mongoose يحفظ الطلب الجديد جوا MongoDB",
+            "API يرجّع 201 Created والـ React يحدّث الواجهة"
+          ],
+          "hint": "ابدأ من المتصفح، عدّي على الأمن، احفظ، وبعدين ردّ.",
+          "why": "الترتيب الصح: Client → Auth Guard → DB Write → 201 Response."
+        },
+        {
+          "id": "m1-bughunt",
+          "type": "bughunt",
+          "lang": "js",
+          "prompt": "في ثغرة أمنية خطيرة في الـ Route ده! اصطاد السطر أو الجزء الغلط:",
+          "code": "[[ok|router.post('/api/orders',]]\n  [[0|async (req, res) => {]]\n    const order = await Order.create(req.body);\n    [[ok|res.status(201).json(order);]]\n  }\n);",
+          "bugs": [
+            { "why": "الـ Route ده مفيهوش verifyToken Middleware قبل الـ handler — يعني أي حد غير مسجّل يقدر يضيف طلبات!" }
+          ],
+          "hint": "فين الحارس اللي بيقف بين المسار والـ Controller؟"
+        }
+      ]
+    },
+    {
+      "id": "mern-2",
+      "num": 2,
+      "title": "الـ Event Loop في JavaScript",
+      "en": "Call Stack, Microtasks & Macrotasks",
+      "docs": [
+        {
+          "tab": "أولوية التنفيذ",
+          "heading": "ليه Promise بيطبع قبل setTimeout(0)؟",
+          "body": [
+            "الـ <bdi>JavaScript</bdi> شغالة على <bdi>Single Thread</bdi>، لكن بتقدر تشغّل عمليات <bdi>Async</bdi> من غير ما الشاشة تهنّج بفضل الـ <bdi>Event Loop</bdi>.",
+            "السر الذهبي: الـ <bdi>Event Loop</bdi> عنده طابورين — طابور VIP اسمه <bdi>Microtask Queue</bdi> (للـ <bdi>Promises</bdi>) بيخلص كله بالكامل قبل ما يبص على طابور <bdi>Macrotask Queue</bdi> (للـ <bdi>setTimeout</bdi>)."
+          ],
+          "callout": {
+            "kind": "analogy",
+            "title": "طابور الـ VIP في البنك",
+            "text": "الـ Call Stack هو الشباك الفاضي دلوقتي، الـ Microtask Queue هو صف الـ VIP (بيخلص كله الأول)، وsetTimeout هو الصف العادي!"
+          },
+          "scene": {
+            "title": "JS Event Loop Priority",
+            "nodes": [
+              { "id": "stack", "icon": "worker", "label": "Call Stack", "sub": "Sync JS" },
+              { "id": "micro", "icon": "cache", "label": "Microtasks", "sub": "Promise.then" },
+              { "id": "macro", "icon": "queue", "label": "Macrotasks", "sub": "setTimeout" },
+              { "id": "out", "icon": "dom", "label": "Console", "sub": "Output" }
+            ],
+            "steps": [
+              {
+                "title": "تنفيذ الكود الـ Sync الأول",
+                "say": "الـ <bdi>Call Stack</bdi> بينفّذ السطور العادية فوراً ويطبع «1» قبل أي حاجة <bdi>Async</bdi>.",
+                "from": "stack",
+                "to": "out",
+                "tone": "accent",
+                "packet": "log('1')",
+                "codeLine": 1,
+                "facts": [["PHASE", "Synchronous"], ["OUTPUT", "1"]]
+              },
+              {
+                "title": "تسجيل setTimeout في الصف العادي",
+                "say": "حتى لو الوقت <bdi>0ms</bdi>، الـ <bdi>setTimeout</bdi> بيتبعت لـ <bdi>Macrotask Queue</bdi> ويستنى دوره.",
+                "from": "stack",
+                "to": "macro",
+                "tone": "amber",
+                "packet": "setTimeout(0)",
+                "codeLine": 2
+              },
+              {
+                "title": "تسجيل Promise في صف الـ VIP",
+                "say": "الـ <bdi>Promise.resolve().then()</bdi> بيدخل <bdi>Microtask Queue</bdi> (أولوية أعلى من setTimeout).",
+                "from": "stack",
+                "to": "micro",
+                "tone": "violet",
+                "packet": "Promise.then",
+                "codeLine": 3
+              },
+              {
+                "title": "الـ VIP بيسبق ويطبع «3»",
+                "say": "أول ما الـ <bdi>Call Stack</bdi> يفضى، الـ <bdi>Event Loop</bdi> بيسحب من الـ <bdi>Microtasks</bdi> الأول فيطبع «3»!",
+                "from": "micro",
+                "to": "out",
+                "tone": "ok",
+                "packet": "log('3') VIP",
+                "badge": { "node": "micro", "text": "VIP FIRST ✓" },
+                "codeLine": 3
+              },
+              {
+                "title": "وأخيراً دور setTimeout يطبع «2»",
+                "say": "بعد ما الـ <bdi>Microtasks</bdi> تفضى تماماً، ييجي دور الـ <bdi>Macrotask</bdi> ويطبع «2» في الآخر.",
+                "from": "macro",
+                "to": "out",
+                "tone": "amber",
+                "packet": "log('2')",
+                "focus": "all",
+                "codeLine": 2
+              }
+            ]
+          },
+          "filename": "event-loop.js",
+          "lang": "js",
+          "code": "console.log('1');\nsetTimeout(() => console.log('2'), 0);\nPromise.resolve().then(() => console.log('3'));",
+          "console": ["1", "3", "2"]
+        }
+      ],
+      "stages": [
+        {
+          "id": "m2-choice",
+          "type": "choice",
+          "lang": "js",
+          "prompt": "الكود ده هيطبع إيه بالترتيب في الـ Console؟",
+          "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));",
+          "options": [
+            { "t": "A → C → B", "why": "بالظبط! الـ Sync (A) الأول، بعده Promise في الـ Microtask Queue (C)، وآخر حاجة setTimeout (B)." },
+            { "t": "A → B → C", "why": "ماتتخدعش بالـ 0ms! الـ setTimeout بيروح Macrotask Queue فبيستنى الـ Promise يخلص الأول." },
+            { "t": "C → A → B", "why": "الكود الـ Sync (A) لازم يخلص في الـ Call Stack قبل أي Promise." }
+          ],
+          "answer": 0,
+          "hint": "افتكر قاعدة الـ VIP: مين بيسبق التاني، Promise ولا setTimeout؟"
+        },
+        {
+          "id": "m2-match",
+          "type": "match",
+          "prompt": "وصّل كل عنصر بدوره الحقيقي في الـ Event Loop:",
+          "pairs": [
+            ["Call Stack", "تنفيذ الكود الـ Sync سطر بسطر"],
+            ["Microtask Queue", "طابور الـ VIP للـ Promises"],
+            ["Macrotask Queue", "طابور setTimeout و setInterval"]
+          ],
+          "hint": "الـ Promises دايماً في الـ Microtasks."
+        }
+      ]
+    }
+  ],
+  "recall": [
+    { "q": "ليه مينفعش الـ React يتصل بـ MongoDB مباشرة؟", "a": "لأنه كود Frontend مكشوف في المتصفح — لازم Express API + Auth Middleware يتحكموا في الصلاحيات." },
+    { "q": "مين بيتنفّذ الأول بعد الـ Call Stack: Promise.then ولا setTimeout(0)؟", "a": "Promise.then عشان بيدخل Microtask Queue (صف الـ VIP) قبل الـ Macrotasks." }
+  ]
+}

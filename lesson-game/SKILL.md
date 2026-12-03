@@ -1,147 +1,93 @@
 ---
 name: lesson-game
 description: >-
-  Turn any lesson or lecture into a compact, zero-scroll, single-file Egyptian-Arabic learning studio with CodeHub's Warm Café Latte & Cheerful Daylight Theme (collapsible RTL sidebar + drawer, unified coding lab with live preview, and 8 tactile game mechanics) — or refactor any web UI using CodeHub's 12 Compact Viewport Laws.
+  Turn any lesson or lecture into a pixel-perfect Protocol Explorer Dark Midnight Blueprint 3D Studio in Egyptian Arabic + English technical terms («كابتن كود») — featuring the exact 4-zone dark blueprint shell (76px header with right-aligned lesson title, 352px accordion sidebar, full-bleed Three.js + GSAP isometric 3D stage, 304px context-morphing Step Details panel, 228px Flow Trace + Wireshark Forensic Inspector dock), auto-generated Sequence diagrams, unified Coding Lab, and 9 tactile game mechanics.
 ---
 
-# Lesson Game Studio & CodeHub Compact UI/UX
+# Lesson Game Studio v4.0 — Exact Protocol Explorer Blueprint 3D Edition (Three.js + GSAP)
 
-Turn long, scroll-heavy lessons into a **CodeHub Editorial Learning Studio** in Egyptian Arabic where **structured editorial teaching docs** and **tactile interactive games** harmonize side-by-side (`يتناغمو سوا`) with **open section navigation**, **zero page scroll**, and an **eye-resting Warm Café Latte & Cheerful Daylight Theme** — or refactor any web interface using CodeHub's 12 Compact Viewport Laws.
+Turn long, scroll-heavy lessons into an **exact Protocol Explorer-grade Blueprint 3D Learning Studio** in authentic **Egyptian Arabic + English technical terms («كابتن كود»)** where **Three.js + GSAP isometric 3D animated architecture**, **auto-generated Sequence swimlanes**, **Wireshark-style Forensic Inspectors**, **unified Coding Labs**, and **9 tactile interactive games** harmonize seamlessly inside a zero-scroll 4-zone technical blueprint interface.
 
 ## Choose Mode First
 
-1. **Mode A — Lesson → Interactive Studio Game (Default)**: Input is a lesson/lecture HTML file, Markdown doc, or topic outline. Author a pure JSON payload (`docs[]` + `stages[]`) and pack it deterministically into `assets/lesson-shell.html` via `scripts/lesson-tool.mjs`.
-2. **Mode B — Compact UI/UX Refactor**: Input is an existing app page, portal, project stylesheet, or component (HTML/CSS/Tailwind/React/Next.js). Read [`references/compact-laws.md`](references/compact-laws.md) and apply Laws L1–L12 directly (and [`references/egyptian-voice.md`](references/egyptian-voice.md) for Arabic microcopy).
-
-Stop reading Mode A steps if running Mode B.
+1. **Mode A — Lesson → Blueprint 3D Studio Game (Default)**: Input is a lesson/lecture HTML file, Markdown doc, or topic outline. Author a clean JSON payload (`docs[]` with `scene` + `stages[]` including `trace`) and pack it deterministically into `assets/lesson-shell.html` via `scripts/lesson-tool.mjs`.
+2. **Mode B — Compact UI/UX Refactor**: Input is an existing app page, portal, project stylesheet, or component. Read [`references/compact-laws.md`](references/compact-laws.md) and apply the Blueprint Compact Viewport Laws directly.
 
 ---
 
-## Mode A Architecture & Visual Principles (Non-Negotiable)
+## Mode A Architecture & Visual Contract (Exact Protocol Explorer Fidelity)
 
-- **Warm Café Latte & Cheerful Daylight Aesthetic (Zero White Glare, Eye-Comfort First)**:
-  - Layered warm café surfaces (never pure `#FFFFFF` or blinding off-white): main café-latte canvas `#E7DEC8`, toasted biscotti chrome/bars/sidebar `#DDD2B8`, warm steamed-cream reading surfaces `#F1E9D7`, warm almond hover `#E4D8BE`, shaded cappuccino code well `#E3D8C2`, soft vanilla-cream preview/inputs `#F5EFE0`, and crisp 1px roast borders `#CCBEA2` / `#B6A484`.
-  - Warm espresso ink (`#2A211B` headings, `#3E3229` body, `#5F5043` / `#746353` muted) paired with cheerful, eye-resting accents: **Mediterranean Teal** (`#15808D`) for primary interactions, **Warm Honey-Caramel** (`#C47112`) for XP/rewards/analogies/active inspection, **Botanical Sage Emerald** (`#1F855E`) for completion/success, and **Warm Terracotta Coral** (`#C84B45`) strictly for errors — plus gentle per-card accents (terracotta `#C45A32`, berry `#C24863`) in course portals.
-  - Zero glassmorphism, zero neon borders/glows, zero heavy drop shadows, zero decorative rating stars, and zero purple-and-blue AI clichés.
-  - Typography: `IBM Plex Sans Arabic` for Arabic UI/editorial prose + `JetBrains Mono` for code, counters, and badges.
-- **Open Navigation — Zero Locks**:
-  - **NO global top header** — the `.app` shell is a **single-row grid** (`grid-template-rows: minmax(0,1fr)`). There is no `<header class="topbar">`. XP counter (`rail-xp`) and progress live inside the **collapsible rail head**; Review (`مراجعة`) and Submission Summary (`ملخص التسليم`) are compact `util-btn` items in the **rail footer**.
-  - **`#railToggle` button** is injected into every `.ws-heading` (Section, Recall, Summary views) — not in a topbar.
-  - **Collapsible `308px` Right Chapter Sidebar (`≥ 1120px`)**: Clear 3-state indicators (completed emerald check, active subtle ivory surface + petrol rail bar, upcoming muted), persisted collapse toggle (`lg2:ui:railCollapsed`), and **no decorative stars**. Below `1120px`, seamlessly becomes an accessible RTL slide-over drawer (`Esc` & backdrop dismiss + focus restoration).
-  - Learners jump freely to ANY section, sub-topic, challenge, boss test, or recall deck in 1 tap.
-- **Explanation + Unified Coding Lab + Game Harmonized (`يتناغمو سوا`)**: Never strip teaching content to fake a quiz. Every non-boss section MUST include BOTH:
-  - **`افهم الشرح` (`docs[]`)**: Consolidated Lesson Header + Petrol underline sub-topic tabs over a two-column workspace:
-    - *Right (`62ch` unboxed editorial column)*: Readable Arabic paragraphs, LTR-isolated `<bdi>` inline technical terms, subtle contextual insight callouts, concept cards, and comparison tables.
-    - *Left (Unified `.coding-lab`)*: Single cohesive developer lab combining filename tab, line-numbered BiDi-safe single-pass HTML/CSS/JS/SQL syntax highlighter, subtle clickable `[[0|...]]` token underlines, docked Amber explanation inspector, and realistic light browser preview or Console Output pane.
-  - **`العب وطبّق` (`stages[]`)**: Tactile game challenges (drag-and-drop, 2D wireframe building, bug sniping, concept matching, ordering, split Mini-IDE live patching, browser-render prediction) with underline challenge tabs and a 1-tap `راجع الشرح` button in the bottom dock.
-- **Course-Wide Consistency**: When a course includes a portal (`index.html`), project briefs, or practical project simulations alongside studio lectures, apply the same warm pearl surface/border/ink hierarchy across every page (allowing restrained per-project semantic accents) and protect `<pre>` code blocks inside responsive grids with `grid-template-columns: minmax(0, 1fr)` and `min-width: 0`.
+- **Dark Midnight Blueprint Only (Default & Locked — White Theme Hidden)**:
+  - Root `<html>` ships permanently with `data-theme="dark"` and **no light/white theme switcher**: `#0b1020` midnight navy canvas, `#0f1628` panels, `#3c649f` crisp `1px` borders (`border-radius: 2px`), `#afc4f2` / `#b7c6f3` ice-cobalt ink, `#a9b7d8` body copy, `#0041b7` / `#1f5fe0` cobalt primary CTAs, `#00ef98` neon mint success, `#f8b900` amber (`#0b2b86` on-amber text), `#7656e0` violet, `#14d1e5` teal, and `#251620` / `#e2626b` active accordion highlight.
+  - **Typography**: `Noto Sans Mono` (`400–800`) for architectural headers, labels, badges, code, sequence swimlanes, and packet tables + `IBM Plex Sans Arabic` (`400–700`) for natural Egyptian Arabic prose and titles (`direction: rtl; unicode-bidi: plaintext` so Arabic ligatures and mixed English terms never break).
+- **Exact 4-Zone Zero-Scroll Shell (`100dvh`)**:
+  1. **Topbar (`76px`)**: Left utility cluster (4 `36×36px` square view tools: Sidebar `B`, Focus/3D-Only `F`, Fullscreen, Shortcuts `?` + `Search topics & steps Ctrl K` + `PROGRESS / XP`) + `MODULES` layer progress chips (sliding cobalt marker) + **Right-Aligned Lesson Brand (`.brand` landed on the right edge)**: `60×50px` corner-bracket isometric cube reticle at far right beside the right-aligned Arabic lesson title & subtitle.
+  2. **Left Sidebar (`352px`)**: `LESSON MODULES` + filter tabs (`ALL`, `3D FLOW`, `LABS`) with sliding indicator + smooth accordion list with status dots (`new`/`progress`/`done`), crimson active row, staggered step entrance, spinning orbital active step ring, animated SVG checkmark stroke draw, dashed→emerald vertical progress connector, and Recall / Summary footer buttons.
+  3. **Center Stage (`minmax(0, 1fr)`)**: Top-left segmented `.view-switch` (`3D NETWORK | SEQUENCE | CODE LAB | PLAY`) over:
+     - **Three.js Orthographic Isometric 3D Canvas + GSAP Choreography**: True orthographic isometric 3D hardware models (`12` built-in types) with flat blueprint fills + razor-sharp `THREE.EdgesGeometry` cobalt outlines, 30° isometric diamond floor grid, subtle user drag-tilt, GSAP-animated camera framing & zoom per step, glowing 3D packet flight with floating Protocol Explorer packet card + arrival shockwave pulse + crisp HTML-projected labels, and automatic SVG+GSAP fallback when WebGL is disabled.
+     - **Auto-Generated Sequence Swimlane (`SEQUENCE`)**: Sticky node headers, dashed lifelines, grouped step dividers, colored sloped arrows, click-to-jump.
+     - **Unified Coding Lab (`CODE LAB`)**: BiDi-safe single-pass syntax highlighter, clickable `[[0|...]]` spots, live `codeLine` amber spotlight synced to 3D playback, live browser preview & Console Output.
+     - **9 Tactile Game Mechanics (`PLAY`)**: `explore`, `choice`, `slot`, `buckets`/`wireframe`, `order`, `bughunt`, `match`, `patch`, and `trace` (3D path prediction) — all styled in crisp `1px` blueprint geometry.
+     - **Wireshark-Style Forensic Inspector Overlay (`.inspector`)**: Opens over the center stage when clicking any row in `FLOW TRACE` — proportional `.ins-bar` byte/layer segments, `.ins-tree` decoded fields on left, `.ins-hex` raw payload/wire view on right, with `‹ ›` packet navigation.
+  4. **Right Panel (`304px`)**: Context-morphing inspector switching smoothly via GSAP between `OVERVIEW` → `STEP DETAILS` (`< OVERVIEW`, `STEP X OF Y`, Egyptian-Arabic explanation, inline `.explain-packet-card`, `.facts` subgrid) → `LESSON SUMMARY` (`LESSON COMPLETE` + `REPLAY` / `PLAY`).
+  5. **Bottom Flow Dock (`228px`, spanning Center + Right)**: `FLOW TRACE` header + concise semantic color legend + `0.5×–2×` speed menu + `<`, solid cobalt `PLAY / PAUSE / REPLAY` (morphing SVG play/pause/replay icon), `STEP`, `RESET`, and live scrollable table (`NO.` radial-gradient circular badge, `TIME`, `SOURCE`, `DESTINATION`, `TYPE`, `INFO`, `SIZE`).
+  - **Smooth Grid-Track Collapsing (`0.46s cubic-bezier(.4,0,.2,1)`)**: Hiding sidebar (`B`) or entering Diagram-Only Focus Mode (`F`) smoothly animates CSS grid tracks to `0px` and reveals floating bottom-right `.stage-controls`.
 
 ---
 
 ## Mode A Workflow (6 Steps)
 
-Never rewrite the engine HTML by hand. Author clean JSON, pack, lint, and visually inspect.
+Never hand-edit the engine shell for individual lessons. Author clean JSON, pack, lint, and visually QA.
 
 ### Step 1 — Complete Content Inventory
-Read the entire source lesson. Extract every section, sub-topic, analogy, warning, tip, table, code snippet, live browser/console preview, and quiz question.
-- **Done when**: Every distinct concept and quiz item is accounted for.
+Read the entire source lesson. Extract every section, sub-topic, architecture/request flow, analogy, warning, tip, table, code snippet, live preview, and quiz question.
 
-### Step 2 — Author Harmonized Sections (`docs[]` + `stages[]`)
-Read [`references/mechanics.md`](references/mechanics.md) and [`references/content-mapping.md`](references/content-mapping.md).
-For every teaching section:
-1. Build **`docs[]`** (1–3 crisp sub-topic tabs): preserve every explanation, Egyptian analogy (`callout`), tip, warning, comparison `table`, concept `cards[]`, interactive `code` + `spots[]`, and `preview` (HTML mockup or console output) so the student genuinely learns in depth right inside the studio.
-2. Build **`stages[]`** (2–4 hands-on challenges directly testing the `docs[]` you just taught): mix mechanics (**≥ 2 distinct types per section**, **≥ 6 types per full lesson**, **zero consecutive identical mechanics** inside non-boss sections).
-3. Add a final **Boss** section (`boss: true`, 3 hearts) from the source quiz questions + **`recall[]`** flashcards + **`summary[]`** bullets pointing to CodeHub's TaskViewer submission panel.
+### Step 2 — Author Harmonized Sections (`docs[]` + `scene` + `stages[]`)
+Read [`references/mechanics.md`](references/mechanics.md), [`references/blueprint-stage.md`](references/blueprint-stage.md), and [`references/content-mapping.md`](references/content-mapping.md).
+1. Build **`docs[]`** (1–3 sub-topic tabs): include Egyptian-Arabic explanations (`body[]`), `callout` analogy, `tip`/`warning`, `code` + `spots[]`, `preview`/`console`, and attach a declarative **3D Blueprint `scene`** (`nodes[]`, `links[]`, `steps[]` with `codeLine` sync and Forensic `inspect` on key steps) for every flow, architecture, lifecycle, Event Loop, query, or protocol concept.
+2. Build **`stages[]`** (2–4 hands-on challenges directly testing the section): mix mechanics including `trace` (**≥ 2 distinct types per section**, **≥ 6 types per full lesson**, **zero consecutive identical mechanics** inside non-boss sections).
+3. Add a final **Boss** section (`boss: true`, 3 hearts) + **`recall[]`** flashcards + **`summary[]`** bullets.
 
-### Step 3 — Polish Pure Egyptian Arabic Voice («كابتن كود»)
+### Step 3 — Polish Pure Egyptian Arabic + English Mixing («كابتن كود»)
 Read [`references/egyptian-voice.md`](references/egyptian-voice.md).
-- Natural Egyptian Arabic for all explanations, prompts, hints, and feedback; English technical nouns stay English with «الـ» (`الـ attribute`, `الـ browser`).
-- Every wrong choice/item/check diagnoses the *exact* misconception — never bare «غلط».
-- Zero formal MSA boilerplate (`قم بـ`, `يُرجى`, `حاول مرة أخرى`).
+- Natural Egyptian Arabic for all prose, step narration, prompts, hints, and feedback; English technical nouns stay English with «الـ» and `<bdi>` (`الـ <bdi>JWT token</bdi>`, `الـ <bdi>Event Loop</bdi>`).
+- Zero multi-language switcher bloat; zero formal MSA (`قم بـ`, `يُرجى`, `حاول مرة أخرى`).
+- Every wrong choice/item/node diagnoses the exact misconception — never bare «غلط».
 
 ### Step 4 — Pack & Lint Deterministically
 ```bash
 node scripts/lesson-tool.mjs pack <path/to/name.lesson.json> <path/to/name.game.html>
 ```
-Validates `docs[]` + `stages[]`, budgets, forbidden APIs, and injects JSON safely into `assets/lesson-shell.html`.
 - Standalone check: `node scripts/lesson-tool.mjs lint <file>`.
 - **Done when**: Exit code `0`, `0` errors.
 
-### Step 5 — Real Viewport & Visual QA
-Open `<name>.game.html?qa=1` (or run Playwright calling `window.__LG_QA()`) across all **8 mandatory viewports**:
-- Desktop & Laptop: `1440×900`, `1366×660`
-- TaskViewer Default Panel-Open: `1366×374`, `1280×347`
-- Medium Drawer & Tablet: `1024×768`, `768×916`
-- Phone: `390×736`, `390×417`
-
-Verify:
-- `0` document scroll (`docY == 0`), `0` horizontal overflow (`docX == 0`), `0` console/page errors across every view × viewport.
-- Functional smoke checks: desktop sidebar collapse/expand, `< 1120px` RTL drawer open + `Esc` close, code-token docked inspector click, and clean syntax highlighting (verify zero raw `class="syn-` span leaks in JS/CSS/HTML code blocks).
-- Visually inspect rendered screenshots of both `افهم الشرح` and `العب وطبّق` (desktop, collapsed rail, TaskViewer, tablet drawer, and mobile) to confirm readability, contrast, BiDi alignment, and zero clipping.
+### Step 5 — Real Viewport & Side-by-Side Visual QA
+Open `<name>.game.html?qa=1` (and `?theme=light` / `?theme=dark`) across desktop (`1440×900`, `1366×660`), TaskViewer (`1366×374`, `1280×347`), tablet (`1024×768`), and phone (`390×736`).
+Verify `0` document scroll (`docY == 0`), `0` horizontal overflow (`docX == 0`), smooth Three.js + GSAP playback, clean Light/Dark inversion, readable Arabic BiDi, and working `PLAY` mechanics + Forensic Inspector.
 
 ### Step 6 — Handoff
-Deliver `<name>.game.html` + `<name>.lesson.json` (never overwrite archived original reading drafts; publish by replacement at the existing URL so CodeHub `Task.link` stays intact).
+Deliver `<name>.game.html` + `<name>.lesson.json`.
 
 ---
 
 ## Hard Rules (Enforced by `lesson-tool.mjs` & Studio Engine)
 
-1. **Single self-contained HTML**: Inline `<style>`, inline `<script>`, and `<script id="lesson-data" type="application/json">`. External hosts limited strictly to `fonts.googleapis.com` and `fonts.gstatic.com`.
-2. **Budgets**: Packed lesson ≤ 260 KB raw (engine ≤ 30 KB gzip, currently ~27.1 KB); stage prompt ≤ 240 chars; stage code ≤ 14 lines; doc code ≤ 22 lines.
-3. **Sandbox-safe**: Inline overlays and dock toasts only — never `alert()`, `confirm()`, `prompt()`, `navigator.clipboard`, `window.top`, `parent.location`, Tailwind CDN, AOS, Font Awesome CDN, or `window` scroll listeners.
-4. **RTL + BiDi-safe Single-Pass Highlighting**: `<html lang="ar" dir="rtl">`; all code surfaces `dir="ltr"` with `unicode-bidi: isolate`, Arabic text inside code wrapped in `<bdi class="syn-ar">`, and single-pass regex tokenizers for HTML/CSS/JS so keywords never corrupt emitted `<span class="...">` markup.
-5. **Universal input**: Pointer Events drag-and-drop (`touch-action: none`, pointer capture only after > 7 px move so nested buttons stay clickable) + tap-to-pick/tap-to-place + input-safe keyboard shortcuts (`Enter`, `H`, `1–4`, `Esc`).
-6. **Zero dead ends**: Miss 1 shows `why`; miss 2 auto-opens hint; miss 3 reveals answer + explanation and unlocks Next. Boss 0 hearts restarts with free hints. Progress persists under `lg2:<lesson.id>:v1` (keep UI state like rail collapse in a separate key).
-7. **Accessibility & Mobile Stability**: Tap targets ≥ 40–44 px, visible petrol focus ring, `aria-live="polite"` feedback, glyph + text (never color-only), `prefers-reduced-motion` respected, and stacked mobile flex panes set `flex-shrink: 0; min-height: auto;` so content never clips.
-
----
-
-## Shell Architecture (Headerless Standard)
-
-> **Important — No Global Header**: The studio shell (`assets/lesson-shell.html`) has **no `<header class="topbar">` element**. Never add one. Any future lesson packed with `lesson-tool.mjs pack` inherits this headerless layout automatically.
-
-### Layout Contract
-
-| Element | Location | Notes |
-|---|---|---|
-| `.app` grid | `grid-template-rows: minmax(0,1fr)` | Single row — no 50px header row |
-| XP counter (`.rail-xp`) | Inside `.rail-head` | Displays `done/total · N XP` |
-| Progress | Inside `.rail-head` | Section count in sidebar |
-| `#navRecall` button | `.rail-foot` | Compact `util-btn`, flex:1 |
-| `#navSummary` button | `.rail-foot` | Compact `util-btn`, flex:1 |
-| `#railToggle` button | Inside every `.ws-heading` | Opens/closes the rail — present in Section, Recall & Summary views |
-| `#railClose` button | Inside `.rail-head` | Collapses rail from within the sidebar |
-
-### Key CSS Rules Added to Shell
-
-```css
-/* Single-row full-viewport grid — no header row */
-.app { grid-template-rows: minmax(0,1fr); }
-
-/* Rail toggle sits inline with section heading */
-.ws-heading { align-items: center; }
-
-/* Compact rail footer buttons */
-.rail-foot .util-btn { flex:1; justify-content:center; padding:0 8px; height:30px; font-size:12px; }
-
-/* Amber XP counter in rail head */
-.rail-xp { font-family:var(--mono); font-size:11px; font-weight:600; color:var(--amber); direction:ltr; }
-```
-
-### Packing Notes
-
-- `lesson-tool.mjs pack` reads `assets/lesson-shell.html` **as-is** — the shell is now permanently headerless.
-- **Do not add** `readUrl` to lesson JSONs — that field is deprecated and never rendered.
-- After packing, `lint` must report `0` errors and the packed HTML must match `/<header\b/i` → no matches.
+1. **Single self-contained HTML**: Inline `<style>`, inline `<script>`, and `<script id="lesson-data" type="application/json">`. Allowlisted CDN hosts strictly limited to `fonts.googleapis.com`, `fonts.gstatic.com`, and `cdn.jsdelivr.net` (Three.js + GSAP, with automatic zero-error offline SVG fallback).
+2. **Budgets**: Packed lesson ≤ 260 KB raw (engine ≤ 52 KB gzip, currently ~46 KB); stage prompt ≤ 240 chars; stage code ≤ 14 lines; doc code ≤ 22 lines.
+3. **Sandbox-safe**: Inline overlays and toasts only — never `alert()`, `confirm()`, `prompt()`, `navigator.clipboard`, `window.top`, `parent.location`, Tailwind CDN, AOS, Font Awesome CDN, or `window` scroll listeners.
+4. **BiDi Precision**: Root shell matches Protocol Explorer's exact LTR 4-zone geometry (`<html lang="ar" dir="ltr">`), while all Arabic prose/titles/prompts/choices apply `font-family: var(--ar); direction: rtl; unicode-bidi: plaintext` and inline English terms use `<bdi>`. All 3D canvases, sequence diagrams, packet tables, forensic inspectors, and code blocks stay strictly LTR.
+5. **Universal Input & Zero Dead Ends**: Pointer Events drag-and-drop + tap-to-pick + keyboard shortcuts (`Ctrl+K`, `?`, `B`, `F`, `Space`, `→`/`←`, `R`, `1–4`, `H`, `Enter`, `Esc`). Miss 1 shows `why`; miss 2 auto-hints; miss 3 reveals + unlocks Next. Progress persists under `lg2:<lesson.id>:v1`.
 
 ---
 
 ## Bundled References & Assets
 
-- [`references/compact-laws.md`](references/compact-laws.md) — CodeHub's 12 Compact Viewport Laws (L1–L12), Editorial Warm Pearl Light design tokens, TaskViewer iframe math, and Mode B refactor checklist.
-- [`references/mechanics.md`](references/mechanics.md) — Exact JSON schemas for `docs[]` teaching tabs + unified Coding Lab + all 8 game mechanics.
-- [`references/content-mapping.md`](references/content-mapping.md) — Source-to-docs + mechanic mapping matrix and multi-subject guide.
+- [`references/blueprint-stage.md`](references/blueprint-stage.md) — Three.js + GSAP 3D Blueprint Stage (`docs[].scene`), 12 isometric hardware models, Forensic Inspector patterns, and `trace` mechanic guide.
+- [`references/compact-laws.md`](references/compact-laws.md) — Compact Viewport Laws (L1–L12), exact Protocol Explorer Light & Dark Blueprint design tokens, and responsive breakpoints.
+- [`references/mechanics.md`](references/mechanics.md) — Exact JSON schemas for `docs[]` + `scene` + all 9 game mechanics.
+- [`references/content-mapping.md`](references/content-mapping.md) — Source-to-docs + 3D scene + mechanic mapping matrix across Web/MERN/JS/SQL/Networking/OOP.
 - [`references/egyptian-voice.md`](references/egyptian-voice.md) — «كابتن كود» persona, phrase bank, and MSA→Egyptian rewrites.
-- [`assets/lesson-shell.html`](assets/lesson-shell.html) — Pre-built zero-dependency Editorial Warm Pearl Light 2-pane Interactive Studio engine (`~27.1 KB` gzipped).
+- [`assets/lesson-shell.html`](assets/lesson-shell.html) — Exact Protocol Explorer 4-zone Blueprint 3D Studio engine (Three.js + GSAP + offline SVG fallback).
 - [`scripts/lesson-tool.mjs`](scripts/lesson-tool.mjs) — Deterministic `pack` and `lint` CLI.
-- [`examples/lect02.game.html`](examples/lect02.game.html) & [`examples/lect02.lesson.json`](examples/lect02.lesson.json) — Reference pilot studio lesson packed with the latest light studio shell.
+- [`examples/mern-flow-demo.lesson.json`](examples/mern-flow-demo.lesson.json) & [`examples/mern-flow-demo.game.html`](examples/mern-flow-demo.game.html) — Reference MERN 3D Blueprint pilot studio.
+- [`examples/lect02.lesson.json`](examples/lect02.lesson.json) & [`examples/lect02.game.html`](examples/lect02.game.html) — Legacy v2 HTML pilot verifying 100% backward compatibility.

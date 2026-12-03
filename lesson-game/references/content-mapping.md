@@ -16,7 +16,8 @@ Every source lesson element maps into **BOTH** the section's structured teaching
 | Pro tip (`.tip-expl`) | Emerald `tip` callout | Hands-on `patch` task applying the tip (e.g. `rel="noopener"`, `loading="lazy"`) |
 | Comparison table (`.custom-table`) | Clean `table` (`headers` + `rows`) in the left visual lab pane | `match` (3–4 pairs) or `buckets` (sort 6 items) |
 | Do ✅ / Don't ❌ list | Structured `cards[]` or callout | `buckets` (`أعمل ده ✅` vs `متعملش كده ❌`) |
-| Pipeline / hierarchy / steps | Numbered `cards[]` | `order` (drag / `▲▼` into exact sequence) |
+| Pipeline / hierarchy / steps | Interactive 3D Blueprint `scene` (+ auto Sequence tab) or numbered `cards[]` | `trace` (click next 3D node) or `order` (drag / `▲▼` into exact sequence) |
+| Architecture / request lifecycle / Event Loop | `scene` (isometric 3D nodes + `codeLine` sync + Forensic `inspect` payload) | `trace` (predict next hop on 3D blueprint) + `bughunt` / `slot` |
 | Page layout / schema diagram | Interactive semantic code + spots | `buckets` (`layout: "wireframe"`) 2D blueprint builder |
 | End-of-lecture quiz (`quizData`) | — | Final **Boss** section (`boss: true`, 3 hearts) + **Recall Deck** (`recall[]`) |
 
@@ -39,8 +40,9 @@ Every source lesson element maps into **BOTH** the section's structured teaching
 | Platform / Subject | `docs[]` Visual Lab | `stages[]` Best Mechanics |
 | :--- | :--- | :--- |
 | **CSS** | Interactive rule code + live rendered box `preview` | `choice` w/ `preview` (predict Flexbox/Grid), `patch` (fix layout live), `slot`, `buckets` |
-| **JavaScript** | X-ray code `spots[]` + step `cards[]` | `choice` (predict output), `order` (Event Loop order), `bughunt` (bugs/async), `slot` |
-| **Databases / SQL** | Syntax-highlighted query + sample result `table` | `order` (SQL execution order), `buckets` (DDL/DML/DQL), `slot` (`JOIN ON`), `bughunt` |
+| **JavaScript** | 3D Event Loop `scene` (`worker`/`queue`/`api`) + X-ray code `spots[]` + `codeLine` sync | `trace` (next tick/queue), `choice` (predict output), `order` (Event Loop), `bughunt`, `slot` |
+| **MERN / Backend APIs** | 3D Request Lifecycle `scene` (`browser`→`api`→`shield`→`db`) + HTTP/JWT Forensic `inspect` + `codeLine` sync | `trace` (predict middleware/DB hop), `bughunt` (auth/route bugs), `patch`, `slot`, `order` |
+| **Databases / SQL** | 3D Query/Cache `scene` (`api`→`cache`→`db`) + syntax-highlighted query + result `table` | `trace` (cache hit vs DB), `order` (SQL execution order), `buckets` (DDL/DML/DQL), `slot`, `bughunt` |
 | **Algorithms & DS** | Complexity `table` + trace `cards[]` | `match` (algo ↔ Big-O), `order` (trace steps), `buckets` (Stack vs Queue), `bughunt` |
 | **OOP & SOLID** | Principle `cards[]` + Egyptian `callout` analogies | `match` (principle ↔ analogy), `bughunt` (spot violation), `buckets`, `choice` |
-| **Networking** | Protocol/port `table` + handshake `cards[]` | `order` (TCP 3-way handshake / DNS), `match` (port ↔ protocol), `buckets` (TCP vs UDP) |
+| **Networking & Security** | 3D Protocol `scene` (`browser`→`router`→`cloud`→`server`) + auto Sequence swimlane + packet `inspect` | `trace` (predict handshake/routing hop), `order` (TCP/TLS/DNS), `match` (port ↔ protocol), `buckets` |

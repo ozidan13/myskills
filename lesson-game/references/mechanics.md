@@ -13,7 +13,6 @@ The studio engine (`assets/lesson-shell.html`) reads one JSON payload from `<scr
   "subtitle": "المحاضرة التانية — شرح تفاعلي + لعبة تطبيق بالعامية المصرية",
   "accent": "#15808D",
   "lang": "html",
-  "readUrl": "draft/lect02.html",
   "summary": ["نقطة ١ للملخص", "نقطة ٢ للملخص"],
   "levels": [ /* Section[] — ALL unlocked in the persistent right rail */ ],
   "recall": [ { "q": "سؤال مراجعة؟", "a": "الإجابة الواضحة." } ]
@@ -77,10 +76,11 @@ Each item in `docs[]` renders as an underline sub-topic tab inside a balanced **
 - `callout.kind`: `"analogy"` (burnished amber), `"tip"` (forest emerald), or `"warn"` (muted crimson).
 - `code` + `spots[]`: uses unified `[[0|snippet]]` X-ray markers rendered with subtle underlines (never heavy dashed boxes); clicking any highlighted token switches it to active Amber and explains it in the docked inspector directly beneath the code.
 - `preview`: renders inside the unified Coding Lab's soft vanilla-cream browser preview frame (`#F5EFE0`) with a clean address bar (`previewUrl`) and live status indicator — or use `console` for JavaScript output lines.
+- **`scene` (Optional Blueprint 3D Stage)**: Attach a declarative `scene` (`{ title?, nodes[], links?, steps[] }`) to any `doc` teaching flow/architecture/requests/pipelines. One `scene` automatically renders: (1) a pure-SVG 3D isometric stage with guided `viewBox` camera, marching-ant active links, animated packets, arrival pulses, and callout badges, (2) an auto-generated **Sequence Swimlane** tab (`التسلسل`), (3) a live **Flow Trace + Forensic Deep Inspector** modal (`step.inspect`), (4) live **`codeLine` spotlight** inside `.coding-lab`, and (5) `Play/Pause/Step/Reset/Speed/Focus` controls. See [`blueprint-stage.md`](blueprint-stage.md).
 
 ---
 
-## Part 2: The 8 Game Mechanics (`stages[]` — «🎮 العب وطبّق»)
+## Part 2: The 9 Game Mechanics (`stages[]` — «🎮 العب وطبّق»)
 
 Common `Stage` fields: `id` (unique), `type`, `prompt` (≤ 240 chars), optional `coach` (≤ 240 chars), `hint`, optional `lang` (`html` | `css` | `js` | `sql` | `plain`).
 
@@ -115,3 +115,6 @@ Unified `[[...]]` code markers:
 
 ### 8. `patch` — Live Mini-IDE
 `{ "type": "patch", "start": "<a href=\"#\">x</a>", "chips": ["target=\"_blank\"", "rel=\"noopener\""], "checks": [{ "selector": "a[target='_blank']", "fail": "..." }], "solution": "..." }` — supports `selector`, `notSelector`, `regex`, `notRegex`, tappable mobile `chips[]`, Reset button, and live debounced sandboxed `srcdoc` preview.
+
+### 9. `trace` — 3D Blueprint Path Predictor («تتبّع المسار 3D»)
+`{ "type": "trace", "from": "api", "answer": "auth", "packet": "jwt.verify()", "history"?: [{ "from": "client", "to": "api", "packet": "POST" }], "nodes": [{ "id": "...", "icon": "browser|api|shield|db|...", "label": "...", "why": "..." }], "links"?: [...], "why": "..." }` — renders a paused 3D isometric architecture scene; clicking the target 3D node animates the packet flying there with an emerald arrival pulse, while wrong nodes show per-node Egyptian misconception diagnostics. See [`blueprint-stage.md`](blueprint-stage.md).
