@@ -34,6 +34,8 @@ Turn any raw local video into a broadcast-quality 16:9 YouTube Master and 3–4 
 
 Skip planning pauses and execute directly unless the user explicitly asks for a plan first.
 
+**Workspace Auto-Reuse Convention**: If the workspace already has a `shared/` folder (`shared/broll`, `shared/brand`, `shared/fonts`, `shared/sfx`, `shared/models`, `shared/engine`), reuse all assets directly with zero re-downloads, store per-video working files in `projects/<videoId>/`, and write final deliverables to `exports/<videoId>/` (cleaning up bulky temp chunks afterward).
+
 ### Phase 1 — Inspect Source & Transcribe Locally
 1. Probe the input video with `ffprobe` (duration, resolution, fps, audio loudness via `volumedetect`) and extract 6–8 evenly spaced frames to see what is visually on screen (slides, static call grid, UI demo, camera, watermarks, browser chrome).
 2. Check if a transcript already exists in `_work/transcript.json`. If not, extract 16 kHz mono WAV and run local Whisper (`faster-whisper` / `whisper.cpp` / Python whisper, or CapCut export if the user prefers) into `_work/transcript.json`.

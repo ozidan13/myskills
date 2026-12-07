@@ -31,6 +31,7 @@ function loadPlaywright(studioDir) {
   const req = createRequire(import.meta.url);
   const candidates = [
     studioDir && path.join(studioDir, 'node_modules', 'playwright-core'),
+    path.join(process.cwd(), 'shared', 'engine', 'node_modules', 'playwright-core'),
     path.join(process.cwd(), '_work', 'studio', 'node_modules', 'playwright-core'),
     'playwright-core',
     'playwright',
