@@ -34,11 +34,11 @@ Turn any raw local video into a broadcast-quality 16:9 YouTube Master and 3–4 
 
 Skip planning pauses and execute directly unless the user explicitly asks for a plan first.
 
-**Workspace Auto-Reuse Convention**: If the workspace already has a `shared/` folder (`shared/broll`, `shared/brand`, `shared/fonts`, `shared/sfx`, `shared/models`, `shared/engine`), reuse all assets directly with zero re-downloads, store per-video working files in `projects/<videoId>/`, and write final deliverables to `exports/<videoId>/` (cleaning up bulky temp chunks afterward).
+**Workspace Auto-Reuse Convention**: If the workspace already has a `shared/` folder (`shared/broll`, `shared/brand`, `shared/fonts`, `shared/sfx`, `shared/models`, `shared/engine`, `shared/ai-engine`, `shared/voices`), reuse all assets directly with zero re-downloads, store per-video working files in `projects/<videoId>/`, and write final deliverables to `exports/<videoId>/` (cleaning up bulky temp chunks afterward).
 
 ### Phase 1 — Inspect Source & Transcribe Locally
 1. Probe the input video with `ffprobe` (duration, resolution, fps, audio loudness via `volumedetect`) and extract 6–8 evenly spaced frames to see what is visually on screen (slides, static call grid, UI demo, camera, watermarks, browser chrome).
-2. Check if a transcript already exists in `_work/transcript.json`. If not, extract 16 kHz mono WAV and run local Whisper (`faster-whisper` / `whisper.cpp` / Python whisper, or CapCut export if the user prefers) into `_work/transcript.json`.
+2. Check if a transcript already exists in `projects/<videoId>/transcript.json` (or `_work/transcript.json`). If not, **prefer GPU CUDA transcription via `shared/engine/transcribe_gpu.cmd`** (`whisper.cpp` CUDA 12.4 reusing `shared/models/ggml-large-v3-turbo-q5_0.bin`, 15–25x real-time; never use FFmpeg `af_whisper use_gpu=true` on Windows `gyan.dev` builds as it crashes with `0xC0000005`). If `shared/ai-engine/` is missing on a new PC, auto-bootstrap it once via `scripts/setup_ai_studio.ps1` (see [`references/gpu-transcription-and-voice-cloning.md`](references/gpu-transcription-and-voice-cloning.md)), or pass `--cpu` for automatic CPU fallback.
 3. Map the **narrative spine** from the transcript:
    - Identify every dead-air silence, internet disconnect, roll call, mic check, screen-share hiccup, and OBS stop-recording tail to **cut out cleanly on breath boundaries**.
    - Pinpoint **6–8 visualizable core concepts** (for bespoke Three.js 3D scenes), **4–5 humorous/relatable punchlines** (for comic memes & male reaction cuts), and **3–4 standalone viral moments** (45–60s each, for vertical 9:16 Shorts).
@@ -91,6 +91,15 @@ Read [`references/audio-and-ffmpeg-recipes.md`](references/audio-and-ffmpeg-reci
 
 ---
 
+## Local Voice Cloning & ElevenLabs-to-Your-Voice Workflow
+
+When a project starts from an external/ElevenLabs voiceover MP3 (or the user wants their own natural voice applied to a narrated video without cloud cloning credits), use the 100%-local `Applio` RVC v2 pipeline documented in [`references/gpu-transcription-and-voice-cloning.md`](references/gpu-transcription-and-voice-cloning.md):
+1. **Auto-Bootstrap on a New PC**: If `shared/ai-engine/` is missing, run `scripts/setup_ai_studio.ps1` once (installs portable `uv`, Python 3.12, PyTorch `cu128`, `whisper.cpp` CUDA 12.4, and `IAHispano/Applio` entirely on the project SSD with zero `C:` bloat).
+2. **One-Command Voice Conversion**: Run `shared/engine/clone_voice.cmd <input.mp3>` to convert the narrator track using the trained personal voice twin (`shared/voices/<speaker>_rvc_v2/`), with automatic median-F0 pitch alignment (`osama_f0_profile.json`), Arabic/English consonant protection (`--protect 0.33`, `--index-rate 0.70`, `--rms-mix-rate 0.25`), and zero-`afftdn` broadcast mastering (`-15 LUFS`, `max <= -1.0 dB`).
+3. **Zero-Re-Encode Video Swap**: Because RVC v2 preserves exact word timing, drop the cloned voice directly onto any rendered Master or Short via FFmpeg `-c:v copy` + subtle SFX remix (`-15` to `-18 dB`), then verify loudness & sync with `scripts/qa_verify.mjs`.
+
+---
+
 ## Companion Skills (Consult Only When Needed)
 - Need advanced shaders, custom WebGL geometry, or complex camera rigs? Consult installed `threejs-*` skills.
 - Need cinematic shot planning or camera-move choreography? Consult `shot-director`.
@@ -99,8 +108,10 @@ Read [`references/audio-and-ffmpeg-recipes.md`](references/audio-and-ffmpeg-reci
 
 ## References & Bundled Tools
 - [`references/audio-and-ffmpeg-recipes.md`](references/audio-and-ffmpeg-recipes.md) — Exact audio filter chain, Windows PowerShell/FFmpeg/ASS/NVENC gotchas, logo badge command.
+- [`references/gpu-transcription-and-voice-cloning.md`](references/gpu-transcription-and-voice-cloning.md) — Portable new-PC auto-bootstrap, `whisper.cpp` CUDA 12.4 transcription, Applio RVC v2 voice-twin training & Auto-F0 cloning, and `-c:v copy` narrator voice swapping.
 - [`references/3d-memes-and-broll-craft.md`](references/3d-memes-and-broll-craft.md) — Lit Three.js 3D scene blueprints, comic meme designs, Mixkit clean downloading & no-women audit workflow.
 - [`references/shorts-creative-styles.md`](references/shorts-creative-styles.md) — 4+ distinct 9:16 visual identities, ASS caption styles, RTL embedding, and platform safe zones.
+- `scripts/setup_ai_studio.ps1` — One-command portable Windows installer for `shared/ai-engine/` (`uv`, Python 3.12, PyTorch `cu128`, `whisper.cpp` CUDA 12.4, `IAHispano/Applio`) with zero `C:` bloat.
 - `scripts/render_engine.mjs` — Reusable Playwright + Chrome + Three.js + NVENC frame-pipe renderer.
 - `scripts/generate_sfx.mjs` — Offline procedural SFX WAV synthesizer.
 - `scripts/audit_broll_grid.mjs` — Builds labeled 2-frame-per-clip audit contact sheets for every B-roll clip.
