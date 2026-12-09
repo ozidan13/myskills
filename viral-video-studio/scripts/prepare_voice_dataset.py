@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 """
-Curate a pristine, zero-afftdn Egyptian Arabic + English vocal dataset from raw/ recordings
-for Applio RVC v2 training + measure the speaker's true median F0 (Hz) vocal register profile.
+Curate a pristine, zero-afftdn vocal dataset from raw/ recordings for ANY named voice
+(e.g., --voice-name osama, --voice-name ahmed) for Applio RVC v2 training + measure the
+speaker's true median F0 (Hz) vocal register profile.
 """
 import argparse
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import librosa
 import numpy as np
 import soundfile as sf
 
-ROOT = Path(r"G:\work\Mentorship-codehub\VIDEOS")
-VOICES_DIR = ROOT / "shared" / "voices"
-DATASET_DIR = VOICES_DIR / "osama_dataset"
+DEFAULT_ROOT = Path(r"G:\work\Mentorship-codehub\VIDEOS")
 
 
 def run_ffmpeg_extract(src: Path, dst: Path, start: float = None, dur: float = None, sr: int = 40000, trim_silence: bool = True):
@@ -54,7 +52,7 @@ def normalize_peak(audio: np.ndarray, target_db: float = -1.5) -> np.ndarray:
     return (audio * (target_lin / peak)).astype(np.float32)
 
 
-def measure_f0_hz(wav_path: Path, max_sec: float = 120.0) -> dict:
+def measure_f0_hz(wav_path: Path, max_sec: float = 180.0) -> dict:
     y, sr = librosa.load(str(wav_path), sr=22050, mono=True, duration=max_sec)
     f0, voiced_flag, voiced_probs = librosa.pyin(
         y, fmin=65.0, fmax=320.0, sr=sr, frame_length=2048
@@ -92,7 +90,6 @@ def slice_clean_wav(wav_path: Path, out_dir: Path, prefix: str, sr: int = 40000,
             continue
         rms = float(np.sqrt(np.mean(seg ** 2)))
         rms_db = 20.0 * np.log10(max(rms, 1e-9))
-        # Reject silent / muffled chunks or heavily clipped chunks
         if rms_db < -34.0:
             continue
         clip_ratio = float(np.mean(np.abs(seg) >= 0.995))
@@ -108,35 +105,46 @@ def slice_clean_wav(wav_path: Path, out_dir: Path, prefix: str, sr: int = 40000,
 
 def main():
     ap = argparse.ArgumentParser(description="Curate clean voice dataset + F0 profile for Applio RVC v2")
-    ap.add_argument("--primary", default=str(ROOT / "raw" / "vid02.mp4"), help="Primary clean voice recording")
-    ap.add_argument("--secondary", default=str(ROOT / "raw" / "vid01.mp4"), help="Optional secondary voice recording")
-    ap.add_argument("--sr", type=int, default=40000, help="Dataset sample rate (default: 40000)")
-    ap.add_argument("--target-minutes", type=float, default=13.5, help="Target total dataset minutes (default: 13.5)")
+    ap.add_argument("--voice-name", default="osama", help="Short lowercase voice name (e.g., osama, ahmed)")
+    ap.add_argument("--root", default=str(DEFAULT_ROOT), help="Workspace root containing shared/ and raw/")
+    ap.add_argument("--primary", required=True, help="Primary clean voice recording (mp4/mp3/wav)")
+    ap.add_argument("--secondary", default=None, help="Optional secondary recording to reach target minutes")
+    ap.add_argument("--secondary-start", type=float, default=240.0, help="Start offset (s) for secondary source")
+    ap.add_argument("--sr", type=int, default=40000, choices=[32000, 40000, 48000], help="Sample rate (default: 40000)")
+    ap.add_argument("--target-minutes", type=float, default=13.5, help="Target clean dataset minutes (default: 13.5)")
     args = ap.parse_args()
 
-    VOICES_DIR.mkdir(parents=True, exist_ok=True)
-    DATASET_DIR.mkdir(parents=True, exist_ok=True)
-    tmp_dir = ROOT / "shared" / "ai-engine" / "tmp"
+    voice = args.voice_name.strip().lower().replace(" ", "_")
+    root = Path(args.root).resolve()
+    voices_dir = root / "shared" / "voices"
+    dataset_dir = voices_dir / f"{voice}_dataset"
+    tmp_dir = root / "shared" / "ai-engine" / "tmp"
+
+    voices_dir.mkdir(parents=True, exist_ok=True)
+    dataset_dir.mkdir(parents=True, exist_ok=True)
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
-    # Clear previous dataset slices cleanly
-    for old in DATASET_DIR.glob("*.wav"):
+    for old in dataset_dir.glob("*.wav"):
         old.unlink()
 
     primary = Path(args.primary)
+    if not primary.is_absolute():
+        primary = (Path.cwd() / primary).resolve()
     secondary = Path(args.secondary) if args.secondary else None
+    if secondary and not secondary.is_absolute():
+        secondary = (Path.cwd() / secondary).resolve()
 
-    print(f"[1/4] Extracting clean speech from primary source: {primary.name} ...")
-    p_wav = tmp_dir / "ds_primary.wav"
+    print(f"[1/4] Extracting clean speech for '{voice}' from primary source: {primary.name} ...")
+    p_wav = tmp_dir / f"ds_{voice}_primary.wav"
     run_ffmpeg_extract(primary, p_wav, sr=args.sr, trim_silence=True)
 
-    # Save pristine 25s reference clip for QA & zero-shot fallback
-    ref_wav = VOICES_DIR / "osama_ref_vid02.wav"
-    run_ffmpeg_extract(primary, ref_wav, start=20.0, dur=25.0, sr=44100, trim_silence=False)
+    ref_wav = voices_dir / f"{voice}_ref.wav"
+    run_ffmpeg_extract(primary, ref_wav, start=15.0, dur=25.0, sr=44100, trim_silence=False)
 
     print("[2/4] Measuring speaker median F0 (vocal register profile) ...")
     f0_profile = measure_f0_hz(p_wav, max_sec=180.0)
-    f0_path = VOICES_DIR / "osama_f0_profile.json"
+    f0_profile["voice_name"] = voice
+    f0_path = voices_dir / f"{voice}_f0_profile.json"
     f0_path.write_text(json.dumps(f0_profile, indent=2), encoding="utf-8")
     print(
         f"      Median F0: {f0_profile['median_f0_hz']} Hz "
@@ -145,23 +153,24 @@ def main():
 
     target_sec = args.target_minutes * 60.0
     print("[3/4] Slicing & quality-filtering primary dataset ...")
-    total_sec = slice_clean_wav(p_wav, DATASET_DIR, "vid02", sr=args.sr, max_total_sec=target_sec)
+    total_sec = slice_clean_wav(p_wav, dataset_dir, f"{voice}_p", sr=args.sr, max_total_sec=target_sec)
     print(f"      Primary kept: {total_sec / 60.0:.2f} min")
 
     if secondary and secondary.exists() and total_sec < target_sec:
         need_sec = target_sec - total_sec
-        print(f"[4/4] Supplementing {need_sec / 60.0:.2f} min of clean speech from {secondary.name} ...")
-        # Pick rich, clean mid-lecture spans from vid01.mp4 (avoiding intro/outro)
-        s_wav = tmp_dir / "ds_secondary.wav"
-        run_ffmpeg_extract(secondary, s_wav, start=240.0, dur=780.0, sr=args.sr, trim_silence=True)
-        added = slice_clean_wav(s_wav, DATASET_DIR, "vid01", sr=args.sr, max_total_sec=need_sec)
+        print(f"[4/4] Supplementing {need_sec / 60.0:.2f} min from {secondary.name} ...")
+        s_wav = tmp_dir / f"ds_{voice}_secondary.wav"
+        run_ffmpeg_extract(secondary, s_wav, start=args.secondary_start, dur=min(900.0, need_sec * 1.4), sr=args.sr, trim_silence=True)
+        added = slice_clean_wav(s_wav, dataset_dir, f"{voice}_s", sr=args.sr, max_total_sec=need_sec)
         total_sec += added
         s_wav.unlink(missing_ok=True)
         print(f"      Secondary kept: {added / 60.0:.2f} min")
 
     p_wav.unlink(missing_ok=True)
-    n_files = len(list(DATASET_DIR.glob("*.wav")))
-    print(f"[DONE] Dataset ready: {n_files} clean WAV slices totaling {total_sec / 60.0:.2f} min in {DATASET_DIR}")
+    n_files = len(list(dataset_dir.glob("*.wav")))
+    print(f"[DONE] Voice '{voice}' dataset ready: {n_files} clean WAV slices totaling {total_sec / 60.0:.2f} min in {dataset_dir}")
+    print(f"       F0 profile: {f0_path}")
+    print(f"       Ref clip  : {ref_wav}")
 
 
 if __name__ == "__main__":

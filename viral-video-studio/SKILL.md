@@ -91,16 +91,18 @@ Read [`references/audio-and-ffmpeg-recipes.md`](references/audio-and-ffmpeg-reci
 
 ---
 
-## Local Voice Cloning & ElevenLabs-to-Your-Voice Workflow
+## Local Voice Cloning & Side-by-Side `local-voice-cloner` Workflow
 
-When a project starts from an external/ElevenLabs voiceover MP3 (or the user wants their own natural voice applied to a narrated video without cloud cloning credits), use the 100%-local `Applio` RVC v2 pipeline documented in [`references/gpu-transcription-and-voice-cloning.md`](references/gpu-transcription-and-voice-cloning.md):
-1. **Auto-Bootstrap on a New PC**: If `shared/ai-engine/` is missing, run `scripts/setup_ai_studio.ps1` once (installs portable `uv`, Python 3.12, PyTorch `cu128`, `whisper.cpp` CUDA 12.4, and `IAHispano/Applio` entirely on the project SSD with zero `C:` bloat).
-2. **One-Command Voice Conversion**: Run `shared/engine/clone_voice.cmd <input.mp3>` to convert the narrator track using the trained personal voice twin (`shared/voices/<speaker>_rvc_v2/`), with automatic median-F0 pitch alignment (`osama_f0_profile.json`), Arabic/English consonant protection (`--protect 0.33`, `--index-rate 0.70`, `--rms-mix-rate 0.25`), and zero-`afftdn` broadcast mastering (`-15 LUFS`, `max <= -1.0 dB`).
-3. **Zero-Re-Encode Video Swap**: Because RVC v2 preserves exact word timing, drop the cloned voice directly onto any rendered Master or Short via FFmpeg `-c:v copy` + subtle SFX remix (`-15` to `-18 dB`), then verify loudness & sync with `scripts/qa_verify.mjs`.
+When a project starts from an external/ElevenLabs voiceover MP3, or the user asks to apply a trained local voice (such as **`osama`**) or train a brand-new cloned voice before/after editing, work **side-by-side with the dedicated `local-voice-cloner` skill** (and [`references/gpu-transcription-and-voice-cloning.md`](references/gpu-transcription-and-voice-cloning.md)):
+1. **Check Available Voices / Auto-Bootstrap**: Run `shared/engine/list_voices.ps1` (default trained twin: `osama` in `shared/voices/osama_rvc_v2/`). If `shared/ai-engine/` is missing on a new PC, run `scripts/setup_ai_studio.ps1` once (zero `C:` bloat).
+2. **Pre-Edit Voice Swap (External Audio -> Cloned Voice -> Full Edit)**: Run `shared/engine/clone_voice.cmd --voice osama --source raw\<file>.mp3 --out projects\<id>\<id>_osama_voice_master.wav` (Arabic/English tuned defaults: `--protect 0.45`, `--index-rate 0.55`, `--rms-mix-rate 0.35`, Auto-F0 pitch alignment, zero-`afftdn` mastering), transcribe in ~5s via `transcribe_gpu.cmd`, and edit using that cloned voice as the master narrator track.
+3. **Post-Edit Lossless Video Swap (`-c:v copy`)**: Because RVC v2 preserves sample-exact timing, drop the cloned voice directly onto any rendered Master or Short via FFmpeg `-c:v copy` + subtle SFX remix (`-15` to `-18 dB`), then verify loudness & sync with `scripts/qa_verify.mjs`.
+4. **Train a New Voice Twin**: Delegate to **`local-voice-cloner`** (`shared/engine/train_voice_twin.ps1 -VoiceName <name> -Primary raw\<file>.mp4`).
 
 ---
 
 ## Companion Skills (Consult Only When Needed)
+- **Voice cloning, applying `"osama"` voice, listing voices, or training a new voice clone**: Always invoke **`local-voice-cloner`** side-by-side with this skill!
 - Need advanced shaders, custom WebGL geometry, or complex camera rigs? Consult installed `threejs-*` skills.
 - Need cinematic shot planning or camera-move choreography? Consult `shot-director`.
 - Need advanced color LUTs, beat-sync, or specialized cut craft? Consult `ultimate-video-editor`.

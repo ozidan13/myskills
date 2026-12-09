@@ -299,6 +299,11 @@ def main() -> None:
         help="Output path (default: projects/<stem>/<stem>_cloned_master.mp3)",
     )
     ap.add_argument(
+        "--voice",
+        default=None,
+        help="Short voice name (e.g. 'osama', 'ahmed') — auto-resolves shared/voices/<voice>_rvc_v2 and <voice>_f0_profile.json",
+    )
+    ap.add_argument(
         "--model-name",
         default="osama_rvc_v2",
         help="Voice model folder under shared/voices/ (default: osama_rvc_v2)",
@@ -307,8 +312,8 @@ def main() -> None:
     ap.add_argument("--index", default=None, help="Explicit path to RVC .index file")
     ap.add_argument(
         "--f0-profile",
-        default=str(DEFAULT_F0_PROFILE),
-        help="Target speaker F0 profile JSON for --pitch-shift auto",
+        default=None,
+        help="Target speaker F0 profile JSON for --pitch-shift auto (default: auto-resolved from --voice / --model-name)",
     )
     ap.add_argument(
         "--pitch-shift",
@@ -374,6 +379,20 @@ def main() -> None:
     if not APPLIO_CORE.is_file():
         print(f"ERROR: Applio core.py not found: {APPLIO_CORE}", file=sys.stderr)
         sys.exit(1)
+
+    # Resolve --voice shorthand -> model folder + matching F0 profile
+    if args.voice:
+        v = args.voice.strip().lower().replace(" ", "_")
+        if (VOICES_DIR / f"{v}_rvc_v2").is_dir():
+            args.model_name = f"{v}_rvc_v2"
+        elif (VOICES_DIR / v).is_dir():
+            args.model_name = v
+        else:
+            args.model_name = f"{v}_rvc_v2"
+    if not args.f0_profile:
+        short = args.model_name[:-7] if args.model_name.endswith("_rvc_v2") else args.model_name
+        candidate_f0 = VOICES_DIR / f"{short}_f0_profile.json"
+        args.f0_profile = str(candidate_f0 if candidate_f0.is_file() else DEFAULT_F0_PROFILE)
 
     pth_path, index_path = resolve_model_paths(args.model_name, args.pth, args.index)
     effective_index_rate = args.index_rate if index_path else 0.0
