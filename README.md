@@ -1,7 +1,7 @@
 # ✦ My AI Agent Skills Vault (`myskills`)
 
-> **144 Curated AI Agent Superpowers** — Custom Core + Anthropic Official + Matt Pocock Engineering & Productivity + Claude-BugHunter (83 Skills + 15 Slash Commands + `cbh` CLI + Deterministic Scope Engine).  
-> **١٤٤ مهارة احترافية للذكاء الاصطناعي** جاهزة للتثبيت بضغطة واحدة شاملة أوامر السلاش `/` على **Antigravity** و **OpenCode** و **Claude Code** و **Cursor** و **OpenAI Codex** و **Windsurf** و **Hermes Agent**.
+> **175 Curated AI Agent Superpowers** — Custom Core + Anthropic Official + Matt Pocock Engineering & Productivity + Claude-BugHunter + Creative Coding, Video, Audio, Blender 3D & R3F Suites.  
+> **١٧٥ مهارة احترافية للذكاء الاصطناعي** جاهزة للتثبيت بضغطة واحدة شاملة أوامر السلاش `/` على **Antigravity** و **OpenCode** و **Claude Code** و **Cursor** و **OpenAI Codex** و **Windsurf** و **Hermes Agent**.
 
 ---
 
@@ -76,7 +76,7 @@ chmod +x install.sh
 
 ---
 
-## 📦 What's Inside (144 Skills Across 4 Suites)
+## 📦 What's Inside (175 Skills Across 5 Suites)
 
 ### 1. Custom Core Suite (3 Skills)
 - `initialize-project-task` — Evidence-based phased task planning under `docs/` before modifying code.
@@ -98,3 +98,10 @@ chmod +x install.sh
 - **Enterprise Identity, Cloud, Mobile & Web3 Red-Team (9)**: `apk-redteam-pipeline`, `cloud-iam-deep`, `enterprise-vpn-attack`, `ios-redteam-pipeline`, `m365-entra-attack`, `meme-coin-audit`, `okta-attack`, `supply-chain-attack-recon`, `vmware-vcenter-attack`, `web3-audit`
 - **Phase 4–6 Triage, Payloads & Reporting (7)**: `bugcrowd-reporting`, `redteam-report-template`, `report-writing`, `security-arsenal`, `triage-validation`
 - **Companion Toolkit (`_bughunter-suite/`)**: Includes all 15 `/commands`, `cbh` CLI (`cbh/`), deterministic Python scope & ledger engine (`engine/`), engagement scaffolder (`scripts/hunt.ps1` & `hunt.sh`), disclosed report citations (`docs/disclosed-reports/`), and upstream attribution (`LICENSE`, `LICENSE-CONTENT`, `NOTICE` crediting [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) by Sachin Sharma and [shuvonsec/claude-bug-bounty](https://github.com/shuvonsec/claude-bug-bounty)).
+
+### 5. Creative Coding, Video, Audio, Blender 3D & WebGL Suites (31 Skills)
+- **Code-Driven Film & Video**: `lemo-opuscar`, `video-shotcraft`, `lesson-game`, `local-voice-cloner`, `rea-video`, `shot-director`, `still-to-film`, `ultimate-video-editor`, `viral-video-studio`, `watch`
+- **Math & Audio Motion**: `manim-composer`, `manimce-best-practices`, `manimgl-best-practices`, `librosa`
+- **Pixel Art VFX**: `pixelfx`
+- **Blender 3D & MCP**: `blender-mcp`, `blender-assembly`
+- **Three.js & React Three Rapier Physics**: `r3f-physics`, `threejs-animation`, `threejs-asset-pipeline`, `threejs-fundamentals`, `threejs-geometry`, `threejs-interaction`, `threejs-lighting`, `threejs-loaders`, `threejs-materials`, `threejs-performance`, `threejs-postprocessing`, `threejs-react-three-fiber`, `threejs-shaders`, `threejs-textures`
